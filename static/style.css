@@ -1,0 +1,17 @@
+body {
+    background-color: #0f0f1e; /* Тёмно-синий фон */
+    color: #00d4ff;            /* Неоново-голубой текст */
+    font-family: Arial, sans-serif;
+    text-align: center;        /* Текст по центру */
+    padding-top: 100px;        /* Отступ сверху */
+}
+
+h1 {
+    font-size: 48px;
+    text-shadow: 0 0 10px #00d4ff; /* Неоновое свечение заголовка */
+}
+
+p {
+    font-size: 20px;
+    color: #ffffff;
+}
