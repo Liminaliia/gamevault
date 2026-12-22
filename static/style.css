@@ -1,17 +1,103 @@
+/* Сброс стандартных отступов */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
 body {
-    background-color: #0f0f1e; /* Тёмно-синий фон */
-    color: #00d4ff;            /* Неоново-голубой текст */
+    background-color: #1D0225;       /* Глубокий тёмно-фиолетовый фон */
+    color: #CBA2EA;                   /* Нежный сиреневый текст */
     font-family: Arial, sans-serif;
-    text-align: center;        /* Текст по центру */
-    padding-top: 100px;        /* Отступ сверху */
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ШАПКА */
+.site-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 40px;
+    background-color: #1D1F5A;       /* Тёмно-индиго */
+    border-bottom: 2px solid #4C5DD7; /* Синяя линия снизу */
+}
+
+.logo {
+    font-size: 24px;
+    font-weight: bold;
+    color: #4C5DD7;                   /* Фирменный сине-фиолетовый */
+    text-shadow: 0 0 10px #4C5DD7;    /* Свечение логотипа */
+}
+
+.main-nav {
+    display: flex;
+    gap: 25px;
+}
+
+.nav-link {
+    color: #CBA2EA;                   /* Сиреневый по умолчанию */
+    text-decoration: none;
+    font-size: 16px;
+    transition: color 0.3s, text-shadow 0.3s;
+}
+
+.nav-link:hover {
+    color: #C231C9;                   /* Фуксия при наведении — яркий акцент */
+    text-shadow: 0 0 8px #C231C9;
+}
+
+.nav-link.active {
+    color: #68A2EB;                   /* Голубой для активной страницы */
+    text-shadow: 0 0 8px #68A2EB;
+}
+
+.socials {
+    display: flex;
+    gap: 10px;
+}
+
+.social-link {
+    color: #91D2F4;                   /* Светло-голубой текст */
+    text-decoration: none;
+    border: 1px solid #4C5DD7;        /* Синяя рамка */
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 14px;
+    transition: all 0.3s;
+}
+
+.social-link:hover {
+    background-color: #C231C9;        /* Фуксия при наведении */
+    color: #1D0225;                   /* Тёмный текст на ярком фоне */
+    border-color: #C231C9;
+}
+
+/* ОСНОВНОЙ КОНТЕНТ */
+main {
+    flex: 1;
+    text-align: center;
+    padding-top: 100px;
 }
 
 h1 {
     font-size: 48px;
-    text-shadow: 0 0 10px #00d4ff; /* Неоновое свечение заголовка */
+    color: #4C5DD7;                   /*  Заголовок фирменным цветом */
+    text-shadow: 0 0 15px #4C5DD7, 0 0 30px #C231C9; /* Двойное свечение: синее + фуксия */
 }
 
 p {
     font-size: 20px;
-    color: #ffffff;
+    color: #91D2F4;                   /* Светло-голубой для описания */
+}
+
+/* ФУТЕР */
+footer {
+    text-align: center;
+    padding: 20px;
+    background-color: #1D1F5A;       /* Как шапка — для симметрии */
+    border-top: 1px solid #260B68;    /* Тонкая фиолетовая линия */
+    color: #68A2EB;                   /*  Приглушённый голубой */
+    font-size: 14px;
 }

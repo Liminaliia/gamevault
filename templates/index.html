@@ -2,12 +2,31 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GameVault</title>
-    <!-- Вот эта строчка соединяет HTML и CSS-->
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-    <h1>Добро пожаловать в GameVault!</h1>
-    <p>Это мой личный каталог любимых игр.</p>
+    <header class="site-header">
+        <div class="logo">GameVault</div>
+        <nav class="main-nav">
+            <a href="/" class="nav-link active">Главная</a>
+            <a href="/catalog" class="nav-link">Каталог</a>
+            <a href="/about" class="nav-link">Обо мне</a>
+            <a href="/contacts" class="nav-link">Контакты</a>
+        </nav>
+        <div class="socials">
+            <a href="https://github.com/Liminaliia" target="_blank" class="social-link">GitHub</a>
+        </div>
+    </header>
+
+    <main>
+        <h1>Добро пожаловать в GameVault!</h1>
+        <p>Это мой личный каталог любимых игр.</p>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 GameVault. Сделано с любовью к играм.</p>
+    </footer>
 </body>
 </html>
