@@ -26,3 +26,6 @@ Thumbs.db
 *.o
 *.obj
 build/
+
+# Кэш данных от RAWG API
+games_cache.json

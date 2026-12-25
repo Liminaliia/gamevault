@@ -101,3 +101,186 @@ footer {
     color: #68A2EB;                   /*  Приглушённый голубой */
     font-size: 14px;
 }
+
+
+
+
+/* ===== СТРАНИЦА КАТАЛОГА ===== */
+.catalog-page {
+    padding: 40px 40px 60px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.page-title {
+    font-size: 36px;
+    color: #4C5DD7;
+    text-shadow: 0 0 10px #4C5DD7;
+    margin-bottom: 8px;
+}
+
+.page-subtitle {
+    color: #91D2F4;
+    font-size: 18px;
+    margin-bottom: 30px;
+}
+
+/* СЕТКА КАРТОЧЕК — как в Steam */
+/* СЕТКА КАРТОЧЕК — 4 в ряд на десктопе */
+.games-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* АДАПТИВНОСТЬ */
+@media (max-width: 1024px) {
+    .games-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .games-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+    }
+    
+    .game-cover {
+        height: 220px;
+    }
+    
+    .catalog-page {
+        padding: 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .games-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .game-cover {
+        height: 300px;
+    }
+}
+
+/* КАРТОЧКА ИГРЫ */
+.game-card {
+    background-color: #1D1F5A;
+    border: 1px solid #260B68;
+    border-radius: 8px;
+    overflow: hidden;
+    transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+    display: flex;
+    flex-direction: column;
+}
+
+.game-card:hover {
+    transform: translateY(-4px);
+    border-color: #C231C9;
+    box-shadow: 0 8px 20px rgba(194, 49, 201, 0.3);
+}
+
+/* ОБЛОЖКА — фиксированная высота */
+.game-cover {
+    width: 100%;
+    height: 280px;
+    overflow: hidden;
+    background-color: #260B68;
+}
+
+.game-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.no-image {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #91D2F4;
+    font-size: 14px;
+}
+
+/* ИНФО-БЛОК */
+.game-info {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+}
+
+.game-title {
+    color: #CBA2EA;
+    font-size: 16px;
+    font-weight: bold;
+    margin: 0;
+    line-height: 1.3;
+}
+
+.game-meta {
+    color: #91D2F4;
+    font-size: 13px;
+    margin: 0;
+}
+
+.game-rating {
+    color: #C231C9;
+    font-size: 14px;
+    font-weight: bold;
+    margin: 0;
+}
+
+.game-btn {
+    margin-top: auto;
+    display: inline-block;
+    text-align: center;
+    padding: 6px 12px;
+    background-color: transparent;
+    color: #68A2EB;
+    border: 1px solid #4C5DD7;
+    border-radius: 20px;
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.3s;
+}
+
+.game-btn:hover {
+    background-color: #4C5DD7;
+    color: #1D0225;
+}
+
+/* АДАПТИВНОСТЬ */
+@media (max-width: 768px) {
+    .games-grid {
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        gap: 15px;
+    }
+    
+    .game-cover {
+        height: 220px;
+    }
+    
+    .catalog-page {
+        padding: 20px;
+    }
+}
+
+@media (max-width: 375px) {
+    .games-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+    
+    .game-cover {
+        height: 300px;
+    }
+}

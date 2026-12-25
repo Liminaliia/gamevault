@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Каталог — GameVault</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="logo">GameVault</div>
+        <nav class="main-nav">
+            <a href="/" class="nav-link">Главная</a>
+            <a href="/catalog" class="nav-link active">Каталог</a>
+            <a href="/about" class="nav-link">Обо мне</a>
+            <a href="/contacts" class="nav-link">Контакты</a>
+        </nav>
+        <div class="socials">
+            <a href="https://github.com/Liminaliia" target="_blank" class="social-link">GitHub</a>
+        </div>
+    </header>
+
+    <main class="catalog-page">
+        <h2 class="page-title">Мой каталог игр</h2>
+        <p class="page-subtitle">Данные загружаются из базы RAWG.io в реальном времени</p>
+
+        <div class="games-grid">
+            {% for game in games %}
+            <div class="game-card">
+                <div class="game-cover">
+                    {% if game.cover %}
+                        <img src="{{ game.cover }}" alt="{{ game.name }}">
+                    {% else %}
+                        <div class="no-image">Нет обложки</div>
+                    {% endif %}
+                </div>
+                <div class="game-info">
+                    <h3 class="game-title">{{ game.name }}</h3>
+                    <p class="game-meta">{{ game.genres }} · {{ game.year }}</p>
+                    <p class="game-rating">⭐ {{ game.rating }}/5</p>
+                    <a href="#" class="game-btn">Подробнее</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 GameVault. Сделано с любовью к играм.</p>
+    </footer>
+</body>
+</html>
