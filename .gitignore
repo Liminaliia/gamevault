@@ -29,3 +29,6 @@ build/
 
 # Кэш данных от RAWG API
 games_cache.json
+
+# Секреты (пароли, ключи)
+.env

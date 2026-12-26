@@ -2,54 +2,52 @@ import requests
 import json
 import os
 import time
-from flask import Flask, render_template
+from flask import Flask, render_template, request, flash, redirect, url_for
+from flask_mail import Mail, Message
+from dotenv import load_dotenv
+
+# Загружаем пароли из файла .env
+load_dotenv()
 
 app = Flask(__name__)
 
-RAWG_API_KEY = "13c1369b471b4df99d258b5f6c3fa565"
+# Секретный ключ для flash-сообщений
+app.secret_key = "gamevault_secret_key_2026"
+
+# Настройки почты
+app.config['MAIL_SERVER'] = 'smtp.gmail.com'
+app.config['MAIL_PORT'] = 587
+app.config['MAIL_USE_TLS'] = True
+app.config['MAIL_USERNAME'] = os.getenv('MAIL_USERNAME')
+app.config['MAIL_PASSWORD'] = os.getenv('MAIL_PASSWORD')
+
+mail = Mail(app)
+
+# RAWG API
+RAWG_API_KEY = os.getenv('RAWG_API_KEY')
 RAWG_URL = "https://api.rawg.io/api/games"
 CACHE_FILE = "games_cache.json"
-CACHE_TTL = 3600  # кэш живёт 1 час (в секундах)
+CACHE_TTL = 3600
 
 GAME_LIST = [
-    "The Sims 4",
-    "Heavy Rain",
-    "Detroit: Become Human",
-    "Phasmophobia",
-    "Resident Evil 4",
-    "Lies of P",
-    "Tiny Bunny",
-    "Ghost Exile"
+    "The Sims 4", "Heavy Rain", "Detroit: Become Human", "Phasmophobia",
+    "Resident Evil 4", "Lies of P", "Tiny Bunny", "Ghost Exile"
 ]
 
-# Переменная для хранения данных в памяти
 games_data = []
 
-# ---------- РАБОТА С КЭШЕМ ----------
-
 def load_from_cache():
-    """Читаем данные из файла, если они свежие"""
-    if not os.path.exists(CACHE_FILE):
-        return None
+    if not os.path.exists(CACHE_FILE): return None
     with open(CACHE_FILE, "r", encoding="utf-8") as f:
         cache = json.load(f)
-    # Проверяем, не устарел ли кэш
-    if time.time() - cache.get("timestamp", 0) > CACHE_TTL:
-        return None
+    if time.time() - cache.get("timestamp", 0) > CACHE_TTL: return None
     return cache.get("games", [])
 
 def save_to_cache(games):
-    """Сохраняем полученные данные в файл"""
     with open(CACHE_FILE, "w", encoding="utf-8") as f:
-        json.dump(
-            {"timestamp": time.time(), "games": games},
-            f, ensure_ascii=False, indent=2
-        )
-
-# ---------- ЗАПРОС К API ----------
+        json.dump({"timestamp": time.time(), "games": games}, f, ensure_ascii=False, indent=2)
 
 def fetch_from_api():
-    """Делаем запросы к RAWG (медленно, но один раз)"""
     games = []
     for name in GAME_LIST:
         params = {"key": RAWG_API_KEY, "search": name, "page_size": 1}
@@ -69,29 +67,18 @@ def fetch_from_api():
             print(f"Ошибка при загрузке {name}: {e}")
     return games
 
-# ---------- ОБЩАЯ ФУНКЦИЯ ----------
-
 def get_games():
-    """Возвращает данные: сначала из памяти, потом из кэша, в крайнем случае из API"""
     global games_data
-    if games_data:  # уже загружено в память
-        return games_data
+    if games_data: return games_data
     cached = load_from_cache()
     if cached is not None:
         games_data = cached
-        print("✅ Данные взяты из кэша (быстро)")
     else:
-        print("⏳ Кэш пуст, загружаю из API...")
         games_data = fetch_from_api()
         save_to_cache(games_data)
-        print("✅ Данные сохранены в кэш")
     return games_data
 
-# ---------- ПРЕДЗАГРУЗКА ПРИ СТАРТЕ СЕРВЕРА ----------
-# Запросы уйдут ещё до того, как ты откроешь браузер
 get_games()
-
-# ---------- МАРШРУТЫ ----------
 
 @app.route('/')
 def home():
@@ -103,11 +90,41 @@ def catalog():
 
 @app.route('/about')
 def about():
-    return "Обо мне — страница будет готова на следующем этапе"
+    return render_template('about.html')
 
-@app.route('/contacts')
+@app.route('/contacts', methods=['GET', 'POST'])
 def contacts():
-    return "Контакты — страница будет готова на следующем этапе"
+    if request.method == 'POST':
+        game_name = request.form.get('game_name')
+        user_name = request.form.get('user_name')
+        user_email = request.form.get('user_email')
+        
+        try:
+            # Создаём письмо
+            msg = Message(
+                subject=f"🎮 Новая заявка: {game_name}",
+                sender=app.config['MAIL_USERNAME'],
+                recipients=[app.config['MAIL_USERNAME']]  # отправляем себе
+            )
+            msg.body = f"""
+Новая заявка на добавление игры в каталог GameVault!
+
+Игра: {game_name}
+Имя пользователя: {user_name}
+Email пользователя: {user_email}
+
+---
+Отправлено через форму на сайте GameVault
+            """
+            mail.send(msg)
+            flash("✅ Спасибо! Твоя заявка отправлена. Я рассмотрю её и добавлю игру в каталог.", "success")
+        except Exception as e:
+            print(f"Ошибка отправки письма: {e}")
+            flash("❌ Произошла ошибка при отправке. Попробуй позже.", "error")
+        
+        return redirect(url_for('contacts'))
+    
+    return render_template('contacts.html')
 
 if __name__ == '__main__':
     app.run(debug=True)

@@ -284,3 +284,207 @@ footer {
         height: 300px;
     }
 }
+
+
+
+
+
+/* ===== СТРАНИЦА "ОБО МНЕ" ===== */
+.about-page {
+    padding: 40px;
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.about-container {
+    display: flex;
+    gap: 40px;
+    align-items: flex-start;
+    background-color: #1D1F5A;
+    padding: 30px;
+    border-radius: 12px;
+    border: 1px solid #260B68;
+}
+
+.about-avatar {
+    font-size: 80px;
+    background-color: #260B68;
+    width: 150px;
+    height: 150px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.about-text h3 {
+    color: #4C5DD7;
+    margin-top: 20px;
+    margin-bottom: 10px;
+    text-shadow: 0 0 5px #4C5DD7;
+}
+
+.setup-list {
+    list-style: none;
+    padding: 0;
+}
+
+.setup-list li {
+    padding: 8px 0;
+    border-bottom: 1px solid #260B68;
+    color: #CBA2EA;
+}
+
+.setup-list li strong {
+    color: #91D2F4;
+}
+
+.genres-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.tag {
+    background-color: #260B68;
+    color: #C231C9;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 14px;
+    border: 1px solid #C231C9;
+}
+
+
+
+
+
+/* ===== СТРАНИЦА "КОНТАКТЫ" ===== */
+.contacts-page {
+    padding: 40px;
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.contacts-container {
+    display: flex;
+    gap: 40px;
+    margin-top: 30px;
+}
+
+.contact-info, .contact-form {
+    flex: 1;
+    background-color: #1D1F5A;
+    padding: 30px;
+    border-radius: 12px;
+    border: 1px solid #260B68;
+}
+
+.contact-info h3, .contact-form h3 {
+    color: #4C5DD7;
+    margin-bottom: 20px;
+    text-shadow: 0 0 5px #4C5DD7;
+}
+
+.contact-info p {
+    margin-bottom: 15px;
+    font-size: 16px;
+}
+
+.contact-info a {
+    color: #68A2EB;
+    text-decoration: none;
+}
+
+.contact-info a:hover {
+    color: #C231C9;
+}
+
+/* Стили формы */
+.contact-form label {
+    display: block;
+    color: #91D2F4;
+    margin-bottom: 5px;
+    margin-top: 15px;
+    font-size: 14px;
+}
+
+.contact-form input {
+    width: 100%;
+    padding: 12px;
+    background-color: #1D0225;
+    border: 1px solid #4C5DD7;
+    border-radius: 8px;
+    color: #CBA2EA;
+    font-size: 16px;
+    box-sizing: border-box;
+    transition: border-color 0.3s;
+}
+
+.contact-form input:focus {
+    outline: none;
+    border-color: #C231C9;
+    box-shadow: 0 0 8px rgba(194, 49, 201, 0.3);
+}
+
+.submit-btn {
+    width: 100%;
+    padding: 14px;
+    margin-top: 25px;
+    background-color: #C231C9;
+    color: #1D0225;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.submit-btn:hover {
+    background-color: #4C5DD7;
+    color: #fff;
+    box-shadow: 0 0 15px #4C5DD7;
+}
+
+.success-message {
+    background-color: #260B68;
+    color: #91D2F4;
+    padding: 15px;
+    border-radius: 8px;
+    text-align: center;
+    margin-bottom: 20px;
+    border: 1px solid #4C5DD7;
+}
+
+/* Адаптивность для "Обо мне" и "Контактов" */
+@media (max-width: 768px) {
+    .about-container, .contacts-container {
+        flex-direction: column;
+    }
+    .about-avatar {
+        margin: 0 auto;
+    }
+}
+
+/* Стили для flash-сообщений (успех/ошибка) */
+.flash-message {
+    padding: 15px;
+    border-radius: 8px;
+    text-align: center;
+    margin-bottom: 20px;
+    font-size: 16px;
+}
+
+.flash-message.success {
+    background-color: #260B68;
+    color: #91D2F4;
+    border: 1px solid #4C5DD7;
+}
+
+.flash-message.error {
+    background-color: #8B0000;
+    color: #FFB6C1;
+    border: 1px solid #FF6B6B;
+}

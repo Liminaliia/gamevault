@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Обо мне — GameVault</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="logo">GameVault</div>
+        <nav class="main-nav">
+            <a href="/" class="nav-link">Главная</a>
+            <a href="/catalog" class="nav-link">Каталог</a>
+            <a href="/about" class="nav-link active">Обо мне</a>
+            <a href="/contacts" class="nav-link">Контакты</a>
+        </nav>
+        <div class="socials">
+            <a href="https://github.com/Liminaliia" target="_blank" class="social-link">GitHub</a>
+        </div>
+    </header>
+
+    <main class="about-page">
+        <h2 class="page-title">Обо мне</h2>
+        
+        <div class="about-container">
+            <div class="about-avatar">🎮</div>
+            <div class="about-text">
+                <p>Привет! Меня зовут Арина, мне 18 лет. Я студентка колледжа «Академия ТОП», изучаю информационные системы и программирование. Этот сайт — мой личный проект, где я собираю игры, которые прошли проверку временем и оставили у меня яркие эмоции.</p>
+                
+                <h3>Мой игровой сетап</h3>
+                <ul class="setup-list">
+                    <li><strong>Процессор:</strong> Intel Core i3-12100F (3.30 GHz)</li>
+                    <li><strong>Видеокарта:</strong> NVIDIA GeForce RTX 3050 (6 GB)</li>
+                    <li><strong>ОЗУ:</strong> 16 ГБ DDR4 (3200 MT/с)</li>
+                    <li><strong>ОС:</strong> Windows 11 Pro</li>
+                </ul>
+
+                <h3>Любимые жанры</h3>
+                <div class="genres-tags">
+                    <span class="tag">Интерактивное кино</span>
+                    <span class="tag">Психологический хоррор</span>
+                    <span class="tag">Souls-like</span>
+                    <span class="tag">Симуляторы жизни</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 GameVault. Сделано с любовью к играм.</p>
+    </footer>
+</body>
+</html>

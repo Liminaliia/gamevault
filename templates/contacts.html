@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Контакты — GameVault</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="logo">GameVault</div>
+        <nav class="main-nav">
+            <a href="/" class="nav-link">Главная</a>
+            <a href="/catalog" class="nav-link">Каталог</a>
+            <a href="/about" class="nav-link">Обо мне</a>
+            <a href="/contacts" class="nav-link active">Контакты</a>
+        </nav>
+        <div class="socials">
+            <a href="https://github.com/Liminaliia" target="_blank" class="social-link">GitHub</a>
+        </div>
+    </header>
+
+    <main class="contacts-page">
+        <h2 class="page-title">Контакты</h2>
+        <p class="page-subtitle">Есть игра, которую стоит добавить в каталог? Напиши мне!</p>
+
+        <!-- Показываем сообщение об успехе/ошибке -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-message {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="contacts-container">
+            <div class="contact-info">
+                <h3>Связаться со мной</h3>
+                <p>📧 Email: <a href="mailto:ivakharina@gmail.com">ivakharina@gmail.com</a></p>
+                <p>🐙 GitHub: <a href="https://github.com/Liminaliia" target="_blank">Liminaliia</a></p>
+                <p>🎮 Steam: <a href="https://steamcommunity.com/profiles/76561198783720757/" target="_blank">Мой профиль</a></p>
+            </div>
+
+            <form class="contact-form" method="POST" action="/contacts">
+                <h3>Предложить игру</h3>
+                
+                <label for="game_name">Название игры:</label>
+                <input type="text" id="game_name" name="game_name" placeholder="Например, Silent Hill 2" required>
+
+                <label for="user_name">Твоё имя:</label>
+                <input type="text" id="user_name" name="user_name" placeholder="Как к тебе обращаться?" required>
+
+                <label for="user_email">Твой email:</label>
+                <input type="email" id="user_email" name="user_email" placeholder="tvoypochta@mail.com" required>
+
+                <button type="submit" class="submit-btn">Отправить заявку</button>
+            </form>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 GameVault. Сделано с любовью к играм.</p>
+    </footer>
+</body>
+</html>
