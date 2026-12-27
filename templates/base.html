@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}GameVault{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v={{ css_ver }}">
+</head>
+<body data-admin="{{ '1' if is_admin else '0' }}">
+<header class="site-header" id="siteHeader">
+  <div class="wrap header-inner">
+    <a href="/" class="logo">Game<span>Vault</span></a>
+    <nav class="main-nav" id="mainNav">
+      <a href="/" class="nav-link {% if request.path=='/' %}active{% endif %}">Главная</a>
+      <a href="/catalog" class="nav-link {% if request.path.startswith('/catalog') or request.path.startswith('/review') %}active{% endif %}">Каталог</a>
+      <a href="/about" class="nav-link {% if request.path=='/about' %}active{% endif %}">Обо мне</a>
+      <a href="/contacts" class="nav-link {% if request.path=='/contacts' %}active{% endif %}">Контакты</a>
+    </nav>
+    <div class="header-right">
+      {% if is_admin %}
+        <span class="admin-chip">✎ редактор</span>
+        <a class="social-link" href="/admin/logout">выйти</a>
+      {% else %}
+        <a class="social-link" href="/admin" title="Вход редактора">🔒</a>
+      {% endif %}
+      <a class="social-link" href="https://github.com/Liminaliia" target="_blank" rel="noopener">GitHub</a>
+      <button class="burger" id="burger" aria-label="Меню"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main class="page">{% block content %}{% endblock %}</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div>
+      <div class="logo small">Game<span>Vault</span></div>
+      <p class="muted">Личный каталог любимых игр Арины · учебный проект</p>
+    </div>
+    <nav class="footer-nav">
+      <a href="/catalog">Каталог</a><a href="/about">Обо мне</a><a href="/contacts">Контакты</a>
+    </nav>
+    <div class="footer-social">
+      <a href="https://github.com/Liminaliia" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://steamcommunity.com/profiles/76561198783720757/" target="_blank" rel="noopener">Steam</a>
+      <a href="mailto:ivakharina@gmail.com">Почта</a>
+    </div>
+  </div>
+  <p class="copy">© 2026 GameVault. Сделано с любовью к играм.</p>
+</footer>
+
+{% if is_admin %}
+<div class="modal-backdrop" id="gameModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h3 id="modalTitle">Новая игра</h3>
+    <input type="hidden" id="f_id">
+    <div class="m-grid">
+      <label>Название<input id="f_name" required></label>
+      <label>Жанры<input id="f_genres" placeholder="Horror, Adventure"></label>
+      <label>Год<input id="f_year" placeholder="2005"></label>
+      <label>Моя оценка (0–10)<input id="f_my" type="number" min="0" max="10" step="0.5" value="8"></label>
+      <label class="m-wide">Обложка (URL)<input id="f_cover" placeholder="https://…"></label>
+      <label>Рейтинг RAWG<input id="f_rating" type="number" step="0.01" value="0"></label>
+      <label>Steam (appid или ссылка)<input id="f_steam" placeholder="254700 или store.steampowered.com/app/254700"></label>
+      <label class="m-wide">Цитата<input id="f_quote"></label>
+      <label class="m-wide">Описание<textarea id="f_desc" rows="4" required></textarea></label>
+      <label class="m-wide">Плюсы (по одному в строке)<textarea id="f_pros" rows="3"></textarea></label>
+      <label>Мин. требования<textarea id="f_reqmin" rows="5"></textarea></label>
+      <label>Рек. требования<textarea id="f_reqrec" rows="5"></textarea></label>
+    </div>
+    <div class="m-actions">
+      <button class="btn btn-ghost btn-sm" id="rawgFill" type="button">⚡ Данные из RAWG</button>
+      <button class="btn btn-ghost btn-sm" id="steamFill" type="button">🎮 Требования из Steam</button>
+      <span class="m-spacer"></span>
+      <button class="btn btn-ghost btn-sm" id="cancelModal" type="button">Отмена</button>
+      <button class="btn btn-primary btn-sm" id="saveGame" type="button">Сохранить</button>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="toasts" id="toasts"></div>
+{% block scripts %}{% endblock %}
+<script src="{{ url_for('static', filename='main.js') }}?v={{ js_ver }}"></script>
+</body>
+</html>

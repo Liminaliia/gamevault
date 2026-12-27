@@ -32,3 +32,6 @@ games_cache.json
 
 # Секреты (пароли, ключи)
 .env
+
+# Кэш системных требований Steam
+steam_cache.json

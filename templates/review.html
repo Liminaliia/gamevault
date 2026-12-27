@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}{{ game.name }} — GameVault{% endblock %}
+
+{% macro req_rows(text) %}
+  {%- if not text.strip() -%}<div class="spec-note muted">Данные не загружены</div>{%- endif -%}
+  {%- for line in text.splitlines() -%}
+    {%- set parts = line.split(':', 1) -%}
+    {%- if parts|length == 2 and parts[0]|trim|length < 40 -%}
+      <div class="spec-row"><span class="spec-k">{{ parts[0]|trim }}</span><span class="spec-v">{{ parts[1]|trim }}</span></div>
+    {%- else -%}
+      <div class="spec-note">{{ line }}</div>
+    {%- endif -%}
+  {%- endfor -%}
+{% endmacro %}
+
+{% macro spec_chips(s) %}
+  {%- if s.ram -%}<span class="spec-chip"><b>ОЗУ</b>{{ s.ram }}</span>{%- endif -%}
+  {%- if s.disk -%}<span class="spec-chip"><b>Диск</b>{{ s.disk }}</span>{%- endif -%}
+  {%- if s.vram -%}<span class="spec-chip"><b>VRAM</b>{{ s.vram }}</span>{%- endif -%}
+{% endmacro %}
+
+{% block content %}
+<section class="wrap section review-page">
+  <div class="review-header">
+    <div class="review-cover" id="reviewCover">
+      {% if game.cover %}<img src="{{ game.cover }}" alt="{{ game.name }}" data-alt="{{ game.cover_alt }}">{% else %}<div class="no-image">🎮</div>{% endif %}
+    </div>
+    <div class="review-info">
+      <h1 class="review-title" data-f="name">{{ game.name }}</h1>
+      <p class="review-quote" data-f="quote">{% if game.quote %}«{{ game.quote }}»{% endif %}</p>
+      <div class="review-meta">
+        <p><strong>Жанры:</strong> <span data-f="genres">{{ game.genres }}</span></p>
+        <p><strong>Год выпуска:</strong> <span data-f="year">{{ game.year }}</span></p>
+        <p><strong>Рейтинг RAWG:</strong> ⭐ <span data-f="rating">{{ game.rating }}</span>/5</p>
+      </div>
+      <div class="review-actions">
+        <a href="/catalog" class="back-btn">← Назад к каталогу</a>
+        <a class="steam-chip" id="steamLink" href="https://store.steampowered.com/app/{{ game.steam_appid }}/" target="_blank" rel="noopener" {% if not game.steam_appid %}hidden{% endif %}>Steam ↗</a>
+        {% if is_admin %}<button class="btn btn-primary btn-sm" id="editGame">✎ Редактировать</button>{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="review-content">
+    <section class="review-section">
+      <h2>Описание</h2>
+      <p data-f="description">{{ game.description }}</p>
+    </section>
+
+    <section class="review-section" id="prosSection" {% if not game.pros %}hidden{% endif %}>
+      <h2>Почему мне нравится</h2>
+      <ul class="pros-list" id="prosList">
+        {% for p in game.pros %}<li>✅ {{ p }}</li>{% endfor %}
+      </ul>
+    </section>
+
+    <section class="review-section" id="reqSection">
+      <div class="req-head">
+        <h2>Системные требования</h2>
+        <div class="req-tools">
+          <span class="req-source" id="reqSource">{% if game.req_source %}Источник: {{ game.req_source }}{% if game.req_updated %} · {{ game.req_updated }}{% endif %}{% endif %}</span>
+          {% if is_admin %}<button class="btn btn-ghost btn-sm" id="steamPull" type="button">⚡ Обновить из Steam</button>{% endif %}
+        </div>
+      </div>
+      <div class="requirements">
+        <div class="req-block">
+          <h3>Минимальные</h3>
+          <div class="spec-chips" id="reqMinChips">{{ spec_chips(specs_min) }}</div>
+          <div class="spec-list" id="reqMin">{{ req_rows(game.req_min) }}</div>
+        </div>
+        <div class="req-block rec">
+          <h3>Рекомендуемые</h3>
+          <div class="spec-chips" id="reqRecChips">{{ spec_chips(specs_rec) }}</div>
+          <div class="spec-list" id="reqRec">{{ req_rows(game.req_rec) }}</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="review-section">
+      <h2>Моя оценка</h2>
+      <div class="my-rating">
+        <div class="rating-score"><span data-f="my_rating">{{ game.my_rating }}</span>/10</div>
+        <p class="rating-text" id="ratingText">
+          {% if game.my_rating >= 9.5 %}Шедевр! Обязательно к прохождению.
+          {% elif game.my_rating >= 8 %}Отличная игра, рекомендую.
+          {% elif game.my_rating >= 6 %}Хорошая игра, стоит попробовать.
+          {% else %}Неплохо, но есть варианты лучше.{% endif %}
+        </p>
+      </div>
+    </section>
+
+    {% if similar %}
+    <section class="review-section">
+      <h2>Похожее на полке</h2>
+      <div class="similar-grid">
+        {% for s in similar %}
+        <a class="similar-card" href="/review/{{ s.id }}">
+          <div class="similar-cover">
+            {% if s.cover %}<img src="{{ s.cover }}" alt="{{ s.name }}" loading="lazy" data-alt="{{ s.cover_alt }}">{% else %}<div class="no-image">🎮</div>{% endif %}
+          </div>
+          <div class="similar-info">
+            <span class="game-title">{{ s.name }}</span>
+            <span class="game-meta">{{ s.genres }}</span>
+            <span class="card-rating inline">★ {{ s.my_rating }}</span>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script type="application/json" id="game-data">{{ game|tojson }}</script>{% endblock %}

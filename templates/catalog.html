@@ -1,52 +1,69 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Каталог — GameVault</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
-    <header class="site-header">
-        <div class="logo">GameVault</div>
-        <nav class="main-nav">
-            <a href="/" class="nav-link">Главная</a>
-            <a href="/catalog" class="nav-link active">Каталог</a>
-            <a href="/about" class="nav-link">Обо мне</a>
-            <a href="/contacts" class="nav-link">Контакты</a>
-        </nav>
-        <div class="socials">
-            <a href="https://github.com/Liminaliia" target="_blank" class="social-link">GitHub</a>
+{% extends "base.html" %}
+{% block title %}Каталог — GameVault{% endblock %}
+{% block content %}
+<section class="wrap section catalog-page">
+  <div class="section-head">
+    <h2 class="page-title">Мой каталог игр</h2>
+    <p class="page-subtitle">Обложки и системные требования — Steam · метаданные — RAWG.io</p>
+  </div>
+
+  <div class="catalog-tools">
+    <input id="searchInput" class="search" type="search" placeholder="Поиск по названию или жанру…">
+    <select id="sortSelect" class="sort">
+      <option value="manual">По порядку полки</option>
+      <option value="my">По моей оценке</option>
+      <option value="name">По названию</option>
+      <option value="year">По году (новые)</option>
+    </select>
+    <button class="btn btn-ghost btn-sm" id="resetView" type="button">Сбросить вид</button>
+    {% if is_admin %}
+      <button class="btn btn-ghost btn-sm" id="steamSync" type="button">🎮 Требования из Steam для всех</button>
+      <button class="btn btn-primary btn-sm" id="addGame">＋ Добавить игру</button>
+    {% endif %}
+  </div>
+
+  <div class="chips" id="genreChips">
+    <button class="chip active" data-genre="">Все</button>
+    {% for genre in genres %}<button class="chip" data-genre="{{ genre|lower }}">{{ genre }}</button>{% endfor %}
+  </div>
+
+  <p class="result-count" id="resultCount"></p>
+
+  <div class="games-grid" id="gamesGrid">
+    {% for g in games %}
+    <article class="game-card reveal" data-id="{{ g.id }}" data-name="{{ g.name|lower }}" data-genres="{{ g.genres|lower }}" data-my="{{ g.my_rating }}" data-year="{{ g.year }}">
+      {% if is_admin %}
+      <label class="card-check" title="Выбрать"><input type="checkbox" class="pick" data-id="{{ g.id }}"><span></span></label>
+      <span class="drag-handle" title="Перетащи, чтобы изменить порядок">⠿</span>
+      {% endif %}
+      <a class="game-cover" href="/review/{{ g.id }}">
+        {% if g.cover %}<img src="{{ g.cover }}" alt="{{ g.name }}" loading="lazy" data-alt="{{ g.cover_alt }}">{% else %}<div class="no-image">🎮</div>{% endif %}
+        <span class="card-rating">★ {{ g.my_rating }}</span>
+        {% if g.req_source == 'Steam' %}<span class="card-steam">STEAM</span>{% endif %}
+      </a>
+      <div class="game-info">
+        <h3 class="game-title">{{ g.name }}</h3>
+        <p class="game-meta">{{ g.genres }} · {{ g.year }}</p>
+        <div class="card-actions">
+          <a href="/review/{{ g.id }}" class="game-btn">Подробнее</a>
+          {% if is_admin %}
+          <button class="icon-btn edit-btn" data-id="{{ g.id }}" title="Редактировать">✎</button>
+          <button class="icon-btn del-btn" data-id="{{ g.id }}" title="Удалить">🗑</button>
+          {% endif %}
         </div>
-    </header>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  <div class="empty-state" id="emptyState" hidden>Ничего не найдено. Попробуй другой запрос.</div>
+</section>
 
-    <main class="catalog-page">
-        <h2 class="page-title">Мой каталог игр</h2>
-        <p class="page-subtitle">Данные загружаются из базы RAWG.io в реальном времени</p>
-
-        <div class="games-grid">
-            {% for game in games %}
-            <div class="game-card">
-                <div class="game-cover">
-                    {% if game.cover %}
-                        <img src="{{ game.cover }}" alt="{{ game.name }}">
-                    {% else %}
-                        <div class="no-image">Нет обложки</div>
-                    {% endif %}
-                </div>
-                <div class="game-info">
-                    <h3 class="game-title">{{ game.name }}</h3>
-                    <p class="game-meta">{{ game.genres }} · {{ game.year }}</p>
-                    <p class="game-rating">⭐ {{ game.rating }}/5</p>
-                    <a href="#" class="game-btn">Подробнее</a>
-                </div>
-            </div>
-            {% endfor %}
-        </div>
-    </main>
-
-    <footer>
-        <p>&copy; 2026 GameVault. Сделано с любовью к играм.</p>
-    </footer>
-</body>
-</html>
+{% if is_admin %}
+<div class="bulk-bar" id="bulkBar" hidden>
+  <span id="bulkCount">Выбрано 0</span>
+  <button class="btn btn-ghost btn-sm" id="bulkClear" type="button">Снять выделение</button>
+  <button class="btn btn-danger btn-sm" id="bulkDelete" type="button">Удалить выбранные</button>
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script type="application/json" id="games-data">{{ games|tojson }}</script>{% endblock %}

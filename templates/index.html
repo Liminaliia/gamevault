@@ -1,32 +1,103 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GameVault</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
-    <header class="site-header">
-        <div class="logo">GameVault</div>
-        <nav class="main-nav">
-            <a href="/" class="nav-link active">Главная</a>
-            <a href="/catalog" class="nav-link">Каталог</a>
-            <a href="/about" class="nav-link">Обо мне</a>
-            <a href="/contacts" class="nav-link">Контакты</a>
-        </nav>
-        <div class="socials">
-            <a href="https://github.com/Liminaliia" target="_blank" class="social-link">GitHub</a>
+{% extends "base.html" %}
+{% block title %}GameVault — каталог любимых игр{% endblock %}
+{% block content %}
+
+<section class="hero" id="hero" data-dir="next" data-acc="{{ slides[0].acc }}">
+  <div class="hero-bg"></div>
+  <div class="hero-sparks" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+
+  <div class="hero-slides wrap">
+    {% for s in slides %}
+    <article class="hero-slide {% if loop.first %}active{% endif %}" data-name="{{ s.name }}" data-acc="{{ s.acc }}">
+      <div class="hero-stage">
+        <div class="hero-ring" aria-hidden="true"></div>
+        <div class="hero-glow" aria-hidden="true"></div>
+        {% if s.img %}
+          <img class="hero-png" src="{{ s.img }}" alt="{{ s.name }}">
+        {% else %}
+          <div class="hero-poster">
+            {% if s.cover %}<img src="{{ s.cover }}" alt="" data-alt="{{ s.cover_alt }}">{% endif %}
+            <div class="poster-scan" aria-hidden="true"></div>
+            <span class="poster-name">{{ s.name }}</span>
+            <span class="poster-hint">{% if is_admin %}загрузи PNG персонажа ⬇{% else %}{{ s.game_name }}{% endif %}</span>
+          </div>
+        {% endif %}
+        <div class="hero-floor" aria-hidden="true"></div>
+        {% if is_admin %}
+        <div class="char-tools">
+          <label class="char-upload">⬆ PNG<input type="file" accept=".png,.webp,.jpg,.jpeg" data-slug="{{ s.slug }}" hidden></label>
+          {% if s.img %}<button class="char-remove" data-slug="{{ s.slug }}" title="Убрать PNG">✕</button>{% endif %}
         </div>
-    </header>
+        {% endif %}
+      </div>
+      <div class="hero-copy">
+        <span class="hero-kicker">персонаж · {{ s.kicker }}</span>
+        <h2 class="hero-name">{{ s.name }}</h2>
+        <p class="hero-quote">«{{ s.quote }}»</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="{{ s.review_url }}">Открыть обзор</a>
+          <a class="btn btn-ghost" href="/catalog">Весь каталог</a>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
 
-    <main>
-        <h1>Добро пожаловать в GameVault!</h1>
-        <p>Это мой личный каталог любимых игр.</p>
-    </main>
+  <div class="hero-controls wrap">
+    <button class="hero-arrow" id="heroPrev" aria-label="Предыдущий персонаж">‹</button>
+    <div class="hero-dots" id="heroDots"></div>
+    <span class="hero-count" id="heroCount">01 / {{ '%02d'|format(slides|length) }}</span>
+    <button class="hero-arrow" id="heroPause" aria-label="Пауза" aria-pressed="false">⏸</button>
+    <button class="hero-arrow" id="heroNext" aria-label="Следующий персонаж">›</button>
+  </div>
+</section>
 
-    <footer>
-        <p>&copy; 2026 GameVault. Сделано с любовью к играм.</p>
-    </footer>
-</body>
-</html>
+<section class="stats-band wrap reveal">
+  <div class="stat"><span class="stat-num">{{ stats.count }}</span><span class="stat-label">игр на полке</span></div>
+  <div class="stat"><span class="stat-num">{{ stats.genres }}</span><span class="stat-label">жанров</span></div>
+  <div class="stat"><span class="stat-num">{{ stats.avg }}</span><span class="stat-label">средняя моя оценка</span></div>
+</section>
+
+<section class="wrap section reveal">
+  <div class="section-head">
+    <h2 class="page-title">Топ полки</h2>
+    <p class="page-subtitle">Три игры с моими высшими оценками</p>
+  </div>
+  <div class="featured-grid">
+    {% for g in featured %}
+    <a class="game-card featured" href="/review/{{ g.id }}">
+      <span class="rank">#{{ loop.index }}</span>
+      <div class="game-cover">
+        {% if g.cover %}<img src="{{ g.cover }}" alt="{{ g.name }}" loading="lazy" data-alt="{{ g.cover_alt }}">{% else %}<div class="no-image">🎮</div>{% endif %}
+        <span class="card-rating">★ {{ g.my_rating }}</span>
+      </div>
+      <div class="game-info">
+        <h3 class="game-title">{{ g.name }}</h3>
+        <p class="game-meta">{{ g.genres }} · {{ g.year }}</p>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<div class="marquee reveal" aria-hidden="true">
+  <div class="track">
+    <span class="seq">Хоррор ✦ Интерактивное кино ✦ Souls-like ✦ Симулятор жизни ✦ Визуальная новелла ✦ Кооп ✦ Survival ✦ Детектив ✦&nbsp;</span>
+    <span class="seq">Хоррор ✦ Интерактивное кино ✦ Souls-like ✦ Симулятор жизни ✦ Визуальная новелла ✦ Кооп ✦ Survival ✦ Детектив ✦&nbsp;</span>
+  </div>
+</div>
+
+<section class="wrap section reveal">
+  <div class="cta-band">
+    <div>
+      <h2>Не нашёл игру на полке?</h2>
+      <p class="muted">Предложи свою — я пройду и добавлю обзор.</p>
+    </div>
+    <a class="btn btn-primary" href="/contacts">Предложить игру</a>
+  </div>
+</section>
+
+{% endblock %}

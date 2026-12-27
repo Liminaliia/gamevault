@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Вход редактора — GameVault{% endblock %}
+{% block content %}
+<section class="wrap section auth-wrap">
+  <form class="auth-card" method="POST" action="/admin">
+    <h2 class="page-title">Режим редактирования</h2>
+    <p class="muted">Введи пароль, чтобы добавлять и редактировать игры прямо на сайте.</p>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}<div class="flash-message {{ category }}">{{ message }}</div>{% endfor %}
+    {% endwith %}
+    <label>Пароль<input type="password" name="password" required autofocus></label>
+    <button class="btn btn-primary" type="submit">Войти</button>
+  </form>
+</section>
+{% endblock %}
