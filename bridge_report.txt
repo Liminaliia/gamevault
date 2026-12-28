@@ -1,0 +1,29 @@
+﻿=== Проверка моста Python <-> C++ (GameVault) ===
+Игр в каталоге: 8
+Модуль C++: C:\gamevault\cpp_module\gamevault.exe
+Модуль найден: да
+
+--- Режим similar: сверка C++ и Python по каждой игре ---
+[OK] The Sims 4: lies-of-p, detroit-become-human, heavy-rain
+[OK] Heavy Rain: detroit-become-human, resident-evil-4-2005, lies-of-p
+[OK] Detroit: Become Human: heavy-rain, lies-of-p, resident-evil-4-2005
+[OK] Phasmophobia: ghost-exile, tiny-bunny, lies-of-p
+[OK] Lies Of P: ghost-exile, detroit-become-human, phasmophobia
+[OK] Resident Evil 4 (2005): heavy-rain, detroit-become-human, lies-of-p
+[OK] Tiny Bunny: ghost-exile, phasmophobia, detroit-become-human
+[OK] Ghost Exile: phasmophobia, tiny-bunny, lies-of-p
+
+--- Режим pick: сверка на наборах жанров ---
+[OK] жанры=Action, мин.оценка=0: 6 игр
+[OK] жанры=Adventure, мин.оценка=8: 3 игр
+[OK] жанры=Horror, мин.оценка=0: 0 игр
+[OK] жанры=Strategy,Casual, мин.оценка=0: 1 игр
+[OK] жанры=любой жанр, мин.оценка=9: 5 игр
+
+--- Производительность (20 прогонов, каталог 8 игр) ---
+C++ (запуск процесса + расчёт): 6.145 мс на запрос
+Python (только расчёт):        0.026 мс на запрос
+Примечание: в время C++ входит запуск процесса и обмен по pipes,
+          поэтому на малом каталоге накладные расходы заметны.
+
+=== Итого расхождений между C++ и Python: 0 ===

@@ -386,3 +386,9 @@ h1,h2,h3,.logo,.stat-num,.hero-name,.rating-score,.poster-name{font-family:var(-
   .reveal{opacity:1;transform:none}
   .hero-copy>*{opacity:1;transform:none;filter:none}
 }
+
+/* Бейдж вычислительного движка и процент схожести */
+.engine-badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.5px;padding:7px 14px;border-radius:20px;white-space:nowrap}
+.engine-badge.cpp{background:linear-gradient(120deg,rgba(76,93,215,.25),rgba(194,49,201,.25));border:1px solid var(--blue);color:var(--ice);box-shadow:0 0 14px rgba(76,93,215,.3)}
+.engine-badge.py{background:rgba(245,185,66,.14);border:1px solid var(--amber);color:var(--amber)}
+.match-score{display:inline-block;align-self:flex-start;font-size:11px;font-weight:800;letter-spacing:.5px;color:var(--green);border:1px solid rgba(61,220,132,.5);background:rgba(61,220,132,.1);padding:3px 9px;border-radius:8px}

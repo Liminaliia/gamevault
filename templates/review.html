@@ -89,9 +89,14 @@
       </div>
     </section>
 
-    {% if similar %}
+        {% if similar %}
     <section class="review-section">
-      <h2>Похожее на полке</h2>
+      <div class="req-head">
+        <h2>Похожее на полке</h2>
+        <span class="engine-badge {% if engine.engine == 'cpp' %}cpp{% else %}py{% endif %}">
+          {% if engine.engine == 'cpp' %}⚙ рассчитано на C++ · {{ engine.ms }} мс{% else %}🐍 резервный Python · {{ engine.ms }} мс{% endif %}
+        </span>
+      </div>
       <div class="similar-grid">
         {% for s in similar %}
         <a class="similar-card" href="/review/{{ s.id }}">
@@ -101,7 +106,8 @@
           <div class="similar-info">
             <span class="game-title">{{ s.name }}</span>
             <span class="game-meta">{{ s.genres }}</span>
-            <span class="card-rating inline">★ {{ s.my_rating }}</span>
+                        <span class="card-rating inline">★ {{ s.my_rating }}</span>
+            {% if s.score is defined %}<span class="match-score">схожесть {{ (s.score * 100)|round|int }}%</span>{% endif %}
           </div>
         </a>
         {% endfor %}

@@ -7,6 +7,7 @@ from flask import (Flask, render_template, request, session, redirect,
                    url_for, flash, jsonify, abort)
 from flask_mail import Mail, Message
 from dotenv import load_dotenv
+import recommender as rec
 
 load_dotenv()
 
@@ -495,15 +496,20 @@ def genre_tokens(g):
     return {t.strip().lower() for t in (g.get("genres") or "").split(",") if t.strip()}
 
 def similar_to(g, limit=3):
-    base = genre_tokens(g)
-    scored = []
-    for o in GAMES:
-        if o["id"] == g["id"]:
-            continue
-        overlap = len(base & genre_tokens(o))
-        scored.append((overlap, o.get("my_rating", 0), o))
-    scored.sort(key=lambda x: (-x[0], -x[1]))
-    return [x[2] for x in scored[:limit]]
+    """Похожие игры считает C++-модуль; если он недоступен — резервный Python."""
+    try:
+        return rec.similar_games(GAMES, g["id"], limit)
+    except Exception as e:
+        print("recommender:", e)
+        base = genre_tokens(g)
+        scored = []
+        for o in GAMES:
+            if o["id"] == g["id"]:
+                continue
+            overlap = len(base & genre_tokens(o))
+            scored.append((overlap, o.get("my_rating", 0), o))
+        scored.sort(key=lambda x: (-x[0], -x[1]))
+        return [x[2] for x in scored[:limit]]
 
 def apply_steam(g):
     appid = g.get("steam_appid")
@@ -636,9 +642,11 @@ def review(game_id):
             apply_steam(g)
         except Exception as e:
             print("steam auto:", e)
-    return render_template('review.html', game=g, similar=similar_to(g),
+    similar = similar_to(g)
+    return render_template('review.html', game=g, similar=similar,
                            specs_min=spec_summary(g.get("req_min", "")),
-                           specs_rec=spec_summary(g.get("req_rec", "")))
+                           specs_rec=spec_summary(g.get("req_rec", "")),
+                           engine=rec.engine_info())
 
 @app.route('/about')
 def about():

@@ -1,0 +1,5 @@
+similar|resident-evil-4-2005|3|0
+3
+resident-evil-4-2005|Resident Evil 4 (2005)|Action,Adventure|10|2005
+detroit-become-human|Detroit: Become Human|Adventure,Action|10|2018
+phasmophobia|Phasmophobia|Horror,Action|9|2020
