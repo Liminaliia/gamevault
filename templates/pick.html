@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Подбор игр — GameVault{% endblock %}
+{% block content %}
+<section class="wrap section pick-page" id="pickPage">
+  <div class="section-head">
+    <h2 class="page-title">Подбор игр</h2>
+    <p class="page-subtitle">Выбери жанры и минимальную оценку — подбор считает вычислительный модуль на C++</p>
+  </div>
+
+  <div class="pick-layout">
+    <aside class="pick-panel">
+      <div class="pick-group">
+        <h3 class="pick-label">Жанры</h3>
+        <div class="pick-chips" id="pickGenres">
+          {% for g in genres %}<button class="pick-chip" type="button" data-genre="{{ g }}">{{ g }}</button>{% endfor %}
+        </div>
+        <p class="pick-hint">Ничего не выбрано — подбираем среди всех игр по оценке.</p>
+      </div>
+
+      <div class="pick-group">
+        <h3 class="pick-label">Минимальная моя оценка</h3>
+        <div class="pick-slider">
+          <input type="range" id="pickMin" min="0" max="10" step="0.5" value="0" aria-label="Минимальная оценка">
+          <output class="pick-minval" id="pickMinVal">0</output>
+        </div>
+      </div>
+
+      <div class="pick-group">
+        <h3 class="pick-label">Сколько показать</h3>
+        <div class="pick-seg" id="pickK">
+          <button type="button" data-k="3">3</button>
+          <button type="button" data-k="6" class="active">6</button>
+          <button type="button" data-k="9">9</button>
+          <button type="button" data-k="12">12</button>
+        </div>
+      </div>
+
+      {% if presets %}
+      <div class="pick-group">
+        <h3 class="pick-label">Быстрые сценарии</h3>
+        <div class="pick-presets">
+          {% for p in presets %}
+          <button class="pick-preset" type="button" data-genres="{{ p.genres|join(',') }}" data-min="{{ p.minimum }}">
+            <span class="pick-preset-icon">{{ p.icon }}</span>{{ p.title }}
+          </button>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="pick-actions">
+        <button class="btn btn-primary btn-sm" id="pickRun" type="button">Подобрать</button>
+        <button class="btn btn-ghost btn-sm" id="pickReset" type="button">Сбросить</button>
+      </div>
+
+      <div class="pick-formula">
+        <h4>Как считается</h4>
+        <code>Score = 0.7 · (общие жанры / выбранные) + 0.3 · (оценка / 10)</code>
+        <p>Игры без единого совпавшего жанра отбрасываются. Если жанры не выбраны — сортировка только по оценке.</p>
+      </div>
+    </aside>
+
+    <div class="pick-results">
+      <div class="pick-results-head">
+        <span class="result-count" id="pickCount">Найдено {{ results|length }} из {{ total }}</span>
+        <span class="engine-badge {% if engine.engine == 'cpp' %}cpp{% else %}py{% endif %}" id="pickEngine">
+          {% if engine.engine == 'cpp' %}⚙ рассчитано на C++ · {{ engine.ms }} мс{% else %}🐍 резервный Python · {{ engine.ms }} мс{% endif %}
+        </span>
+      </div>
+
+      <div class="games-grid pick-grid" id="pickGrid">
+        {% for g in results %}
+        <article class="game-card pick-card">
+          <a class="game-cover" href="/review/{{ g.id }}">
+            {% if g.cover %}<img src="{{ g.cover }}" alt="{{ g.name }}" loading="lazy" data-alt="{{ g.cover_alt }}">{% else %}<div class="no-image">🎮</div>{% endif %}
+            <span class="card-rating">★ {{ g.my_rating }}</span>
+          </a>
+          <div class="game-info">
+            <h3 class="game-title">{{ g.name }}</h3>
+            <p class="game-meta">{{ g.genres }} · {{ g.year }}</p>
+            <span class="match-score">совпадение {{ (g.score * 100)|round|int }}%</span>
+            <div class="card-actions"><a class="game-btn" href="/review/{{ g.id }}">Подробнее</a></div>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+
+      <div class="empty-state" id="pickEmpty" {% if results %}hidden{% endif %}>
+        Под эти условия ничего не подошло. Попробуй снизить минимальную оценку или убрать часть жанров.
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

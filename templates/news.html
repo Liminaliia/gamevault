@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Новости — GameVault{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='news.css') }}?v={{ css_ver }}">{% endblock %}
+
+{% macro event_card(e, admin) %}
+<li class="news-item kind-{{ e.kind }} {% if not e.read %}unread{% endif %}" data-id="{{ e.id }}" data-kind="{{ e.kind }}" data-search="{{ (e.title ~ ' ' ~ e.text ~ ' ' ~ (e.game_name or ''))|lower }}">
+  <span class="news-node" aria-hidden="true"></span>
+  <article class="news-card">
+    <div class="news-icon" aria-hidden="true">
+      {% if e.kind == 'sale' %}🏷{% elif e.kind == 'price' %}💰{% elif e.kind == 'sale_end' %}⏳
+      {% elif e.kind == 'create' %}✨{% elif e.kind == 'update' %}✎{% elif e.kind == 'delete' %}🗑
+      {% elif e.kind == 'restore' %}↩{% elif e.kind == 'bulk_delete' %}🧹{% elif e.kind == 'steam' %}⚙
+      {% else %}🖼{% endif %}
+    </div>
+    {% if e.cover %}
+    <a class="news-thumb" href="/review/{{ e.game_id }}">
+      <img src="{{ e.cover }}" alt="{{ e.game_name }}" loading="lazy" data-alt="{{ e.cover_alt }}">
+    </a>
+    {% endif %}
+    <div class="news-body">
+      <div class="news-top">
+        <span class="news-kind">{{ e.label }}</span>
+        <time class="news-time" data-ts="{{ e.ts }}" title="{{ e.when }}">{{ e.ago }}</time>
+      </div>
+      <h4 class="news-title">{{ e.title }}</h4>
+      {% if e.text %}<p class="news-text">{{ e.text }}</p>{% endif %}
+      {% if e.meta.fields and e.kind in ['update', 'steam'] %}
+      <div class="news-fields">{% for f in e.meta.fields %}<span class="news-field">{{ f }}</span>{% endfor %}</div>
+      {% endif %}
+      {% if e.kind in ['sale', 'price', 'sale_end'] and e.meta.new_text %}
+      <div class="news-price">
+        {% if e.meta.discount %}<span class="news-off">−{{ e.meta.discount }}%</span>{% endif %}
+        {% if e.meta.old_text %}<span class="news-old">{{ e.meta.old_text }}</span>{% endif %}
+        <span class="news-new">{{ e.meta.new_text }}</span>
+      </div>
+      {% endif %}
+      <div class="news-actions">
+        {% if e.steam_appid %}<a class="steam-chip" href="https://store.steampowered.com/app/{{ e.steam_appid }}/" target="_blank" rel="noopener">В Steam ↗</a>{% endif %}
+        {% if e.game_id %}<a class="news-link" href="/review/{{ e.game_id }}">Открыть обзор</a>{% endif %}
+        {% if not e.read %}<button class="news-mini news-read" type="button">Прочитано</button>{% endif %}
+        {% if admin %}<button class="news-mini danger news-del" type="button" title="Удалить событие">✕</button>{% endif %}
+      </div>
+    </div>
+  </article>
+</li>
+{% endmacro %}
+
+{% block content %}
+<section class="wrap section news-page" id="newsPage">
+  <div class="news-hero">
+    <div class="news-hero-copy">
+      <span class="news-eyebrow">лента каталога</span>
+      <h2 class="page-title">Новости и скидки</h2>
+      <p class="page-subtitle">Что изменилось на полке и какие игры из каталога подешевели в Steam</p>
+    </div>
+    <div class="news-hero-actions">
+      {% if is_admin %}<button class="btn btn-primary btn-sm" id="checkPrices" type="button">🔎 Проверить скидки</button>{% endif %}
+      <button class="btn btn-ghost btn-sm" id="markAll" type="button">✓ Всё прочитано</button>
+      {% if is_admin %}<button class="btn btn-ghost btn-sm" id="clearEvents" type="button">🗑 Очистить ленту</button>{% endif %}
+    </div>
+  </div>
+
+  <div class="news-stats">
+    <div class="news-stat"><span class="news-stat-num" id="statTotal">{{ total }}</span><span class="news-stat-label">событий</span></div>
+    <div class="news-stat"><span class="news-stat-num" id="statUnread">{{ unread }}</span><span class="news-stat-label">непрочитанных</span></div>
+    <div class="news-stat sale"><span class="news-stat-num" id="statSales">{{ sales|length }}</span><span class="news-stat-label">игр со скидкой</span></div>
+    <div class="news-stat"><span class="news-stat-num" id="statChecked">{{ checked }}</span><span class="news-stat-label">цен проверено</span></div>
+  </div>
+
+  <section class="news-sales">
+    <div class="news-section-head">
+      <h3>Скидки прямо сейчас</h3>
+      <span class="news-status" id="checkStatus"></span>
+    </div>
+    <div class="sales-row" id="salesRow">
+      {% for s in sales %}
+      <article class="sale-card">
+        <a class="sale-cover" href="/review/{{ s.id }}">
+          {% if s.cover %}<img src="{{ s.cover }}" alt="{{ s.name }}" loading="lazy" data-alt="{{ s.cover_alt }}">{% else %}<div class="no-image">🎮</div>{% endif %}
+          <span class="sale-off">−{{ s.price.discount }}%</span>
+        </a>
+        <div class="sale-body">
+          <h4 class="sale-name">{{ s.name }}</h4>
+          <div class="sale-prices">
+            <span class="sale-old">{{ s.price.initial_text }}</span>
+            <span class="sale-new">{{ s.price.final_text }}</span>
+          </div>
+          <a class="steam-chip full" href="https://store.steampowered.com/app/{{ s.steam_appid }}/" target="_blank" rel="noopener">Купить в Steam ↗</a>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    <div class="news-empty" id="salesEmpty" {% if sales %}hidden{% endif %}>
+      Сейчас скидок на игры с полки нет. Загляни позже — лента проверит цены автоматически.
+    </div>
+  </section>
+
+  <section class="news-feed-block">
+    <div class="news-toolbar">
+      <input id="newsSearch" class="search" type="search" placeholder="Поиск по игре или событию…">
+      <label class="news-toggle"><input type="checkbox" id="onlyUnread"><span></span>Только непрочитанные</label>
+    </div>
+    <div class="chips" id="newsFilters">
+      <button class="chip active" data-kind="" type="button">Все</button>
+      <button class="chip" data-kind="sale" type="button">Скидки</button>
+      <button class="chip" data-kind="create" type="button">Добавления</button>
+      <button class="chip" data-kind="update" type="button">Изменения</button>
+      <button class="chip" data-kind="delete" type="button">Удаления</button>
+      <button class="chip" data-kind="steam" type="button">Steam</button>
+    </div>
+    <ol class="news-feed" id="newsFeed">
+      {% for e in events %}{{ event_card(e, is_admin) }}{% endfor %}
+    </ol>
+    <div class="news-empty" id="newsEmpty" {% if events %}hidden{% endif %}>
+      Пока тихо. Добавь или измени игру в каталоге — событие появится здесь.
+    </div>
+  </section>
+</section>
+{% endblock %}
+
+{% block scripts %}<script type="application/json" id="news-data">{{ {'events': events, 'unread': unread, 'sales': sales, 'total': total, 'checked': checked, 'status': status}|tojson }}</script>{% endblock %}
+{% block page_scripts %}<script src="{{ url_for('static', filename='news.js') }}?v={{ js_ver }}"></script>{% endblock %}

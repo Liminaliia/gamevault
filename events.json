@@ -1,0 +1,163 @@
+[
+  {
+    "id": "eae185c73dc",
+    "ts": 1798525928.1984148,
+    "kind": "sale",
+    "title": "Скидка 50% на «Ghost Exile»",
+    "text": "Сейчас 160 руб. вместо 320 руб.",
+    "meta": {
+      "discount": 50,
+      "old_discount": 0,
+      "old_text": "",
+      "new_text": "160 руб.",
+      "initial_text": "320 руб.",
+      "currency": "RUB",
+      "old_final": null,
+      "new_final": 16000
+    },
+    "read": true,
+    "game_id": "ghost-exile",
+    "game_name": "Ghost Exile",
+    "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1807080/library_600x900_2x.jpg",
+    "cover_alt": "https://media.rawg.io/media/screenshots/37a/37a7154bbbcdfe2d4eccd5eea2101e2d.jpg",
+    "steam_appid": 1807080
+  },
+  {
+    "id": "ec70402ea96",
+    "ts": 1798525927.494585,
+    "kind": "sale",
+    "title": "Скидка 30% на «Tiny Bunny»",
+    "text": "Сейчас 279 руб. вместо 399 руб.",
+    "meta": {
+      "discount": 30,
+      "old_discount": 0,
+      "old_text": "",
+      "new_text": "279 руб.",
+      "initial_text": "399 руб.",
+      "currency": "RUB",
+      "old_final": null,
+      "new_final": 27900
+    },
+    "read": true,
+    "game_id": "tiny-bunny",
+    "game_name": "Tiny Bunny",
+    "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1421250/library_600x900_2x.jpg",
+    "cover_alt": "https://media.rawg.io/media/games/d69/d6973b48a043bd48a351cb1fa190b212.jpg",
+    "steam_appid": 1421250
+  },
+  {
+    "id": "ee402814b90",
+    "ts": 1798525926.2678158,
+    "kind": "sale",
+    "title": "Скидка 50% на «Lies Of P»",
+    "text": "Сейчас 1999 руб. вместо 3999 руб.",
+    "meta": {
+      "discount": 50,
+      "old_discount": 0,
+      "old_text": "",
+      "new_text": "1999 руб.",
+      "initial_text": "3999 руб.",
+      "currency": "RUB",
+      "old_final": null,
+      "new_final": 199900
+    },
+    "read": true,
+    "game_id": "lies-of-p",
+    "game_name": "Lies Of P",
+    "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1627720/library_600x900_2x.jpg",
+    "cover_alt": "https://media.rawg.io/media/games/458/45838becd01e929b6be8b88d655cebfc.jpg",
+    "steam_appid": 1627720
+  },
+  {
+    "id": "e0697fa21f4",
+    "ts": 1798525925.531715,
+    "kind": "sale",
+    "title": "Скидка 30% на «Phasmophobia»",
+    "text": "Сейчас 594 руб. вместо 849 руб.",
+    "meta": {
+      "discount": 30,
+      "old_discount": 0,
+      "old_text": "",
+      "new_text": "594 руб.",
+      "initial_text": "849 руб.",
+      "currency": "RUB",
+      "old_final": null,
+      "new_final": 59400
+    },
+    "read": true,
+    "game_id": "phasmophobia",
+    "game_name": "Phasmophobia",
+    "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/739630/library_600x900_2x.jpg",
+    "cover_alt": "https://media.rawg.io/media/screenshots/370/370895ff725d74e26b8d30389222b397.jpg",
+    "steam_appid": 739630
+  },
+  {
+    "id": "e7367296186",
+    "ts": 1798525924.8239799,
+    "kind": "sale",
+    "title": "Скидка 90% на «Detroit: Become Human»",
+    "text": "Сейчас 299 руб. вместо 2999 руб.",
+    "meta": {
+      "discount": 90,
+      "old_discount": 0,
+      "old_text": "",
+      "new_text": "299 руб.",
+      "initial_text": "2999 руб.",
+      "currency": "RUB",
+      "old_final": null,
+      "new_final": 29900
+    },
+    "read": true,
+    "game_id": "detroit-become-human",
+    "game_name": "Detroit: Become Human",
+    "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1222140/library_600x900_2x.jpg",
+    "cover_alt": "https://media.rawg.io/media/games/951/951572a3dd1e42544bd39a5d5b42d234.jpg",
+    "steam_appid": 1222140
+  },
+  {
+    "id": "ef49a8b0269",
+    "ts": 1798525924.0568147,
+    "kind": "sale",
+    "title": "Скидка 95% на «Heavy Rain»",
+    "text": "Сейчас 74 руб. вместо 1499 руб.",
+    "meta": {
+      "discount": 95,
+      "old_discount": 0,
+      "old_text": "",
+      "new_text": "74 руб.",
+      "initial_text": "1499 руб.",
+      "currency": "RUB",
+      "old_final": null,
+      "new_final": 7400
+    },
+    "read": true,
+    "game_id": "heavy-rain",
+    "game_name": "Heavy Rain",
+    "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/960910/library_600x900_2x.jpg",
+    "cover_alt": "https://media.rawg.io/media/games/0af/0af85e8edddfa55368e47c539914a220.jpg",
+    "steam_appid": 960910
+  },
+  {
+    "id": "e456df148db",
+    "ts": 1798525922.90568,
+    "kind": "sale",
+    "title": "Скидка 20% на «RimWorld»",
+    "text": "Сейчас 879 руб. вместо 1099 руб.",
+    "meta": {
+      "discount": 20,
+      "old_discount": 0,
+      "old_text": "",
+      "new_text": "879 руб.",
+      "initial_text": "1099 руб.",
+      "currency": "RUB",
+      "old_final": null,
+      "new_final": 87900
+    },
+    "read": true,
+    "game_id": "rimworld",
+    "game_name": "RimWorld",
+    "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/294100/library_600x900_2x.jpg",
+    "cover_alt": "https://cdn.cloudflare.steamstatic.com/steam/apps/294100/header.jpg",
+    "steam_appid": 294100
+  }
+]

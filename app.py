@@ -1,6 +1,6 @@
-import os, re, json, time, threading
+import os, re, json, time, uuid, threading
 import html as htmllib
-from datetime import date
+from datetime import date, datetime
 import requests
 from functools import wraps
 from flask import (Flask, render_template, request, session, redirect,
@@ -29,9 +29,13 @@ STEAM_URL = "https://store.steampowered.com/api/appdetails"
 CACHE_FILE = "games_cache.json"
 STEAM_CACHE_FILE = "steam_cache.json"
 STORE_FILE = "games.json"
+EVENTS_FILE = "events.json"
 CACHE_TTL = 3600
 STEAM_TTL = 7 * 24 * 3600
+PRICE_TTL = 6 * 3600
+EVENTS_LIMIT = 400
 STORE_LOCK = threading.Lock()
+EVENTS_LOCK = threading.Lock()
 
 CHAR_DIR = os.path.join(app.static_folder, "images", "characters")
 os.makedirs(CHAR_DIR, exist_ok=True)
@@ -90,136 +94,99 @@ DEFAULTS = {
         pros=["Боевая система и парирования", "Потрясающий арт-дирекшн", "Злые и честные боссы", "История Пиноккио наоборот"]),
 }
 
-# Полные системные требования в формате Steam (все поля, полные названия видеокарт, объём диска)
 FALLBACK_REQ = {
     "the-sims-4": (
-        "64-разрядные процессор и операционная система\n"
-        "ОС: Windows 7 (SP1), 8, 8.1 или 10 (64-bit)\n"
+        "64-разрядные процессор и операционная система\nОС: Windows 7 (SP1), 8, 8.1 или 10 (64-bit)\n"
         "Процессор: Intel Core 2 Duo 1.8 ГГц / AMD Athlon 64 Dual-Core 4000+ или эквивалент\n"
         "Оперативная память: 4 GB ОЗУ\n"
         "Видеокарта: NVIDIA GeForce 6600 / ATI Radeon X1300 / Intel GMA X4500 — 128 MB видеопамяти, поддержка Pixel Shader 3.0\n"
-        "DirectX: версии 9.0\n"
-        "Место на диске: 26 GB",
-        "64-разрядные процессор и операционная система\n"
-        "ОС: Windows 7, 8, 8.1 или 10 (64-bit)\n"
-        "Процессор: Intel Core i5 или быстрее / AMD Athlon X4\n"
-        "Оперативная память: 8 GB ОЗУ\n"
-        "Видеокарта: NVIDIA GeForce GTX 650 или лучше — 1 GB видеопамяти\n"
-        "DirectX: версии 9.0\n"
-        "Место на диске: 51 GB"),
+        "DirectX: версии 9.0\nМесто на диске: 26 GB",
+        "64-разрядные процессор и операционная система\nОС: Windows 7, 8, 8.1 или 10 (64-bit)\n"
+        "Процессор: Intel Core i5 или быстрее / AMD Athlon X4\nОперативная память: 8 GB ОЗУ\n"
+        "Видеокарта: NVIDIA GeForce GTX 650 или лучше — 1 GB видеопамяти\nDirectX: версии 9.0\nМесто на диске: 51 GB"),
     "heavy-rain": (
-        "64-разрядные процессор и операционная система\n"
-        "ОС: Windows 7 или новее (64-bit)\n"
-        "Процессор: Intel Core i5-4430 @ 3.0 GHz / AMD FX-6300 @ 3.5 GHz\n"
-        "Оперативная память: 4 GB ОЗУ\n"
+        "64-разрядные процессор и операционная система\nОС: Windows 7 или новее (64-bit)\n"
+        "Процессор: Intel Core i5-4430 @ 3.0 GHz / AMD FX-6300 @ 3.5 GHz\nОперативная память: 4 GB ОЗУ\n"
         "Видеокарта: Nvidia GeForce GTX 660 with 2GB VRAM / AMD Radeon HD 7870 with 2GB VRAM\n"
-        "DirectX: версии 11\n"
-        "Место на диске: 35 GB",
-        "64-разрядные процессор и операционная система\n"
-        "ОС: Windows 7 или новее (64-bit)\n"
-        "Процессор: Intel Core i5-6600 @ 3.3 GHz / AMD Ryzen 3 1300X @ 3.4 GHz\n"
-        "Оперативная память: 8 GB ОЗУ\n"
+        "DirectX: версии 11\nМесто на диске: 35 GB",
+        "64-разрядные процессор и операционная система\nОС: Windows 7 или новее (64-bit)\n"
+        "Процессор: Intel Core i5-6600 @ 3.3 GHz / AMD Ryzen 3 1300X @ 3.4 GHz\nОперативная память: 8 GB ОЗУ\n"
         "Видеокарта: Nvidia GeForce GTX 970 with 4GB VRAM / AMD Radeon R9 290 with 4GB VRAM\n"
-        "DirectX: версии 11\n"
-        "Место на диске: 35 GB"),
+        "DirectX: версии 11\nМесто на диске: 35 GB"),
     "detroit-become-human": (
-        "64-разрядные процессор и операционная система\n"
-        "ОС: Windows 10 (64 bit)\n"
+        "64-разрядные процессор и операционная система\nОС: Windows 10 (64 bit)\n"
         "Процессор: Intel Core i5-2300 @ 2.8 GHz or AMD Ryzen 3 1200 @ 3.1GHz or AMD FX-8350 @ 4.2GHz\n"
         "Оперативная память: 8 GB ОЗУ\n"
         "Видеокарта: Nvidia GeForce GTX 780 or AMD HD 7950 with 3GB VRAM minimum (Support of Vulkan 1.1 required)\n"
         "Место на диске: 55 GB",
-        "64-разрядные процессор и операционная система\n"
-        "ОС: Windows 10 (64 bit)\n"
-        "Процессор: Intel Core i5-6600 @ 3.3 GHz or AMD Ryzen 3 1300 X @ 3.4 GHz\n"
-        "Оперативная память: 12 GB ОЗУ\n"
+        "64-разрядные процессор и операционная система\nОС: Windows 10 (64 bit)\n"
+        "Процессор: Intel Core i5-6600 @ 3.3 GHz or AMD Ryzen 3 1300 X @ 3.4 GHz\nОперативная память: 12 GB ОЗУ\n"
         "Видеокарта: Nvidia GeForce GTX 1060 or AMD Radeon RX 580 with 4GB VRAM minimum (Support of Vulkan 1.1 required)\n"
         "Место на диске: 55 GB"),
     "phasmophobia": (
-        "64-разрядные процессор и операционная система\n"
-        "ОС: Windows 10 64Bit\n"
-        "Процессор: Intel Core i5-4590 / AMD Ryzen 5 2600\n"
-        "Оперативная память: 8 GB ОЗУ\n"
-        "Видеокарта: NVIDIA GTX 970 / AMD Radeon R9 390\n"
-        "DirectX: версии 11\n"
-        "Место на диске: 21 GB",
-        "64-разрядные процессор и операционная система\n"
-        "ОС: Windows 10 64Bit\n"
-        "Процессор: Intel Core i5-10600 / AMD Ryzen 5 3600\n"
-        "Оперативная память: 8 GB ОЗУ\n"
-        "Видеокарта: NVIDIA RTX 2060 / AMD Radeon RX 5700\n"
-        "DirectX: версии 11\n"
-        "Место на диске: 21 GB"),
+        "64-разрядные процессор и операционная система\nОС: Windows 10 64Bit\n"
+        "Процессор: Intel Core i5-4590 / AMD Ryzen 5 2600\nОперативная память: 8 GB ОЗУ\n"
+        "Видеокарта: NVIDIA GTX 970 / AMD Radeon R9 390\nDirectX: версии 11\nМесто на диске: 21 GB",
+        "64-разрядные процессор и операционная система\nОС: Windows 10 64Bit\n"
+        "Процессор: Intel Core i5-10600 / AMD Ryzen 5 3600\nОперативная память: 8 GB ОЗУ\n"
+        "Видеокарта: NVIDIA RTX 2060 / AMD Radeon RX 5700\nDirectX: версии 11\nМесто на диске: 21 GB"),
     "resident-evil-4-2005": (
         "ОС: Windows XP / Vista / 7 / 8\n"
         "Процессор: Intel Core 2 Duo 2.4 Ghz or better, AMD Athlon X2 2.8 Ghz or better\n"
-        "Оперативная память: 2 GB ОЗУ\n"
-        "Видеокарта: NVIDIA GeForce 8800GTS or better, ATI Radeon HD 4850 or better\n"
-        "DirectX: версии 9.0c\n"
-        "Место на диске: 15 GB\n"
-        "Звуковая карта: стандартное аудиоустройство",
-        "ОС: Windows 7 / 8\n"
-        "Процессор: Intel Core 2 Quad 2.7 Ghz or better, AMD Phenom II X4 3 Ghz or better\n"
-        "Оперативная память: 4 GB ОЗУ\n"
-        "Видеокарта: NVIDIA GeForce GTX 560 or better, ATI Radeon HD 6950 or better\n"
-        "DirectX: версии 9.0c\n"
-        "Место на диске: 15 GB\n"
-        "Звуковая карта: стандартное аудиоустройство"),
+        "Оперативная память: 2 GB ОЗУ\nВидеокарта: NVIDIA GeForce 8800GTS or better, ATI Radeon HD 4850 or better\n"
+        "DirectX: версии 9.0c\nМесто на диске: 15 GB\nЗвуковая карта: стандартное аудиоустройство",
+        "ОС: Windows 7 / 8\nПроцессор: Intel Core 2 Quad 2.7 Ghz or better, AMD Phenom II X4 3 Ghz or better\n"
+        "Оперативная память: 4 GB ОЗУ\nВидеокарта: NVIDIA GeForce GTX 560 or better, ATI Radeon HD 6950 or better\n"
+        "DirectX: версии 9.0c\nМесто на диске: 15 GB\nЗвуковая карта: стандартное аудиоустройство"),
     "lies-of-p": (
-        "64-разрядные процессор и операционная система\n"
-        "ОС: Windows 10 64bit\n"
-        "Процессор: AMD Ryzen 3 1200 / Intel Core i3-6300\n"
-        "Оперативная память: 8 GB ОЗУ\n"
-        "Видеокарта: AMD Radeon RX 560 4GB / NVIDIA GeForce GTX 960 4GB\n"
-        "DirectX: версии 12\n"
-        "Место на диске: 30 GB",
-        "64-разрядные процессор и операционная система\n"
-        "ОС: Windows 10 64bit\n"
-        "Процессор: AMD Ryzen 5 3600 / Intel Core i5-8600\n"
-        "Оперативная память: 16 GB ОЗУ\n"
-        "Видеокарта: AMD Radeon RX Vega 56 8GB / NVIDIA GeForce GTX 1070 8GB\n"
-        "DirectX: версии 12\n"
-        "Место на диске: 30 GB"),
+        "64-разрядные процессор и операционная система\nОС: Windows 10 64bit\n"
+        "Процессор: AMD Ryzen 3 1200 / Intel Core i3-6300\nОперативная память: 8 GB ОЗУ\n"
+        "Видеокарта: AMD Radeon RX 560 4GB / NVIDIA GeForce GTX 960 4GB\nDirectX: версии 12\nМесто на диске: 30 GB",
+        "64-разрядные процессор и операционная система\nОС: Windows 10 64bit\n"
+        "Процессор: AMD Ryzen 5 3600 / Intel Core i5-8600\nОперативная память: 16 GB ОЗУ\n"
+        "Видеокарта: AMD Radeon RX Vega 56 8GB / NVIDIA GeForce GTX 1070 8GB\nDirectX: версии 12\nМесто на диске: 30 GB"),
     "tiny-bunny": (
-        "ОС: Windows 7\n"
-        "Процессор: 2 GHz\n"
-        "Оперативная память: 2 GB ОЗУ\n"
-        "Видеокарта: 512 MB видеопамяти\n"
-        "Место на диске: 3 GB",
-        "ОС: Windows 10\n"
-        "Процессор: Intel Core i3\n"
-        "Оперативная память: 4 GB ОЗУ\n"
-        "Видеокарта: 1 GB видеопамяти\n"
-        "Место на диске: 3 GB"),
+        "ОС: Windows 7\nПроцессор: 2 GHz\nОперативная память: 2 GB ОЗУ\nВидеокарта: 512 MB видеопамяти\nМесто на диске: 3 GB",
+        "ОС: Windows 10\nПроцессор: Intel Core i3\nОперативная память: 4 GB ОЗУ\nВидеокарта: 1 GB видеопамяти\nМесто на диске: 3 GB"),
     "ghost-exile": (
-        "64-разрядные процессор и операционная система\n"
-        "ОС: Windows 10 64Bit\n"
-        "Процессор: Intel Core i5-4590 / AMD Ryzen 5 2600\n"
-        "Оперативная память: 8 GB ОЗУ\n"
-        "Видеокарта: NVIDIA GTX 970 / AMD Radeon R9 390\n"
-        "DirectX: версии 11\n"
-        "Место на диске: 12 GB",
-        "64-разрядные процессор и операционная система\n"
-        "ОС: Windows 10 64Bit\n"
-        "Процессор: Intel Core i5-10600 / AMD Ryzen 5 3600\n"
-        "Оперативная память: 16 GB ОЗУ\n"
-        "Видеокарта: NVIDIA RTX 2060 / AMD Radeon RX 5700\n"
-        "DirectX: версии 12\n"
-        "Место на диске: 12 GB"),
+        "64-разрядные процессор и операционная система\nОС: Windows 10 64Bit\n"
+        "Процессор: Intel Core i5-4590 / AMD Ryzen 5 2600\nОперативная память: 8 GB ОЗУ\n"
+        "Видеокарта: NVIDIA GTX 970 / AMD Radeon R9 390\nDirectX: версии 11\nМесто на диске: 12 GB",
+        "64-разрядные процессор и операционная система\nОС: Windows 10 64Bit\n"
+        "Процессор: Intel Core i5-10600 / AMD Ryzen 5 3600\nОперативная память: 16 GB ОЗУ\n"
+        "Видеокарта: NVIDIA RTX 2060 / AMD Radeon RX 5700\nDirectX: версии 12\nМесто на диске: 12 GB"),
 }
 
+FIELD_LABELS = {
+    "name": "название", "genres": "жанры", "year": "год выпуска",
+    "my_rating": "моя оценка", "rating": "рейтинг RAWG", "description": "описание",
+    "quote": "цитата", "pros": "плюсы", "req_min": "мин. требования",
+    "req_rec": "рек. требования", "cover": "обложка", "steam_appid": "Steam appid",
+}
+
+KIND_LABELS = {
+    "sale": "Скидка", "price": "Цена", "sale_end": "Скидка закончилась",
+    "create": "Добавление", "update": "Изменение", "delete": "Удаление",
+    "restore": "Восстановление", "bulk_delete": "Массовое удаление",
+    "steam": "Steam", "character": "Персонаж",
+}
+
+
 def slugify(name):
-    s = re.sub(r"[^a-z0-9]+", "-", (name or "").lower()).strip("-")
-    return s or "game"
+    return re.sub(r"[^a-z0-9]+", "-", (name or "").lower()).strip("-") or "game"
+
 
 def steam_cover(appid):
     return f"https://cdn.cloudflare.steamstatic.com/steam/apps/{appid}/library_600x900_2x.jpg" if appid else ""
 
+
 def steam_header(appid):
     return f"https://cdn.cloudflare.steamstatic.com/steam/apps/{appid}/header.jpg" if appid else ""
 
+
 def steam_page(appid):
     return f"https://store.steampowered.com/app/{appid}/" if appid else ""
+
 
 # ---------------- RAWG ----------------
 def rawg_search(name, precise=False):
@@ -235,12 +202,12 @@ def rawg_search(name, precise=False):
         if res:
             g = res[0]
             return dict(rawg_id=g["id"], name=g["name"], cover=g.get("background_image") or "",
-                        rating=g.get("rating") or 0,
-                        year=(g.get("released") or "----")[:4],
+                        rating=g.get("rating") or 0, year=(g.get("released") or "----")[:4],
                         genres=", ".join(x["name"] for x in g.get("genres", [])[:2]))
     except Exception as e:
         print("RAWG:", e)
     return None
+
 
 def rawg_steam_appid(rawg_id):
     if not RAWG_API_KEY or not rawg_id:
@@ -255,7 +222,8 @@ def rawg_steam_appid(rawg_id):
         print("RAWG stores:", e)
     return None
 
-# ---------------- STEAM ----------------
+
+# ---------------- STEAM: требования ----------------
 LABEL_MAP = {
     "os": "ОС", "processor": "Процессор", "memory": "Оперативная память",
     "graphics": "Видеокарта", "directx": "DirectX", "storage": "Место на диске",
@@ -264,17 +232,15 @@ LABEL_MAP = {
     "hard disk space": "Место на диске", "video card": "Видеокарта",
 }
 
+
 def normalize_line(line):
-    if re.match(r"(?i)^requires a 64-bit processor and operating system$", line):
-        return "64-разрядные процессор и операционная система"
-    if re.match(r"(?i)^64-bit processor and operating system$", line):
+    if re.match(r"(?i)^(requires a )?64-bit processor and operating system$", line):
         return "64-разрядные процессор и операционная система"
     m = re.match(r"^([A-Za-z][A-Za-z ]{0,28}):\s*(.*)$", line)
-    if m:
-        key = m.group(1).strip().lower()
-        if key in LABEL_MAP:
-            return f"{LABEL_MAP[key]}: {m.group(2).strip()}"
+    if m and m.group(1).strip().lower() in LABEL_MAP:
+        return f"{LABEL_MAP[m.group(1).strip().lower()]}: {m.group(2).strip()}"
     return line
+
 
 def parse_requirements(raw):
     if not isinstance(raw, str) or not raw.strip():
@@ -297,8 +263,8 @@ def parse_requirements(raw):
             out.append(line)
     return "\n".join(out)
 
+
 def spec_summary(text):
-    """Вытаскивает ОЗУ, место на диске и объём видеопамяти для быстрых чипов."""
     ram = disk = vram = ""
     for line in (text or "").splitlines():
         if ":" not in line:
@@ -317,6 +283,7 @@ def spec_summary(text):
                 vram = f"{m.group(1)} {m.group(2).upper()}"
     return dict(ram=ram, disk=disk, vram=vram)
 
+
 def steam_load_cache():
     try:
         with open(STEAM_CACHE_FILE, encoding="utf-8") as f:
@@ -324,12 +291,14 @@ def steam_load_cache():
     except Exception:
         return {}
 
+
 def steam_save_cache(c):
     try:
         with open(STEAM_CACHE_FILE, "w", encoding="utf-8") as f:
             json.dump(c, f, ensure_ascii=False)
     except OSError:
         pass
+
 
 def steam_fetch(appid):
     if not appid:
@@ -349,13 +318,10 @@ def steam_fetch(appid):
             pc = d.get("pc_requirements") or {}
             if isinstance(pc, list):
                 pc = {}
-            data = dict(
-                minimum=parse_requirements(pc.get("minimum", "")),
-                recommended=parse_requirements(pc.get("recommended", "")),
-                name=d.get("name", ""),
-                header=d.get("header_image") or steam_header(appid),
-                url=steam_page(appid),
-                lang=lang)
+            data = dict(minimum=parse_requirements(pc.get("minimum", "")),
+                        recommended=parse_requirements(pc.get("recommended", "")),
+                        name=d.get("name", ""), header=d.get("header_image") or steam_header(appid),
+                        url=steam_page(appid), lang=lang)
             if data["minimum"] or data["recommended"]:
                 cache[appid] = {"ts": time.time(), "data": data}
                 steam_save_cache(cache)
@@ -364,7 +330,107 @@ def steam_fetch(appid):
             print("Steam:", e)
     return None
 
-# ---------------- STORE ----------------
+
+# ---------------- STEAM: цены и скидки ----------------
+CURRENCY_SIGN = {"RUB": "₽", "USD": "$", "EUR": "€", "GBP": "£", "KZT": "₸",
+                 "UAH": "₴", "BYN": "Br", "TRY": "₺", "PLN": "zł"}
+
+
+def money(units, currency):
+    if units is None:
+        return ""
+    val = units / 100.0
+    sign = CURRENCY_SIGN.get(currency, currency or "")
+    return f"{int(round(val))} {sign}" if abs(val - round(val)) < 0.005 else f"{val:.2f} {sign}"
+
+
+def steam_price(appid):
+    if not appid:
+        return None
+    try:
+        r = requests.get(STEAM_URL, params={"appids": str(appid), "filters": "price_overview",
+                                            "cc": "ru", "l": "russian"}, timeout=12)
+        block = r.json().get(str(appid), {})
+        if not block.get("success"):
+            return None
+        data = block.get("data") or {}
+        if isinstance(data, list):
+            return None
+        po = data.get("price_overview")
+        if not po:
+            return dict(free=True, initial=0, final=0, discount=0, currency="RUB",
+                        initial_text="Бесплатно", final_text="Бесплатно")
+        cur = po.get("currency", "RUB")
+        return dict(free=False, initial=po.get("initial", 0), final=po.get("final", 0),
+                    discount=int(po.get("discount_percent", 0)), currency=cur,
+                    initial_text=po.get("initial_formatted") or money(po.get("initial"), cur),
+                    final_text=po.get("final_formatted") or money(po.get("final"), cur))
+    except Exception as e:
+        print("steam price:", e)
+        return None
+
+
+PRICE_STATE = {"running": False, "last": 0.0, "checked": 0, "total": 0}
+
+
+def check_prices_async():
+    if PRICE_STATE["running"]:
+        return False
+    PRICE_STATE["running"] = True
+    PRICE_STATE["checked"] = 0
+    threading.Thread(target=_price_worker, daemon=True).start()
+    return True
+
+
+def _price_worker():
+    try:
+        games = list(GAMES)
+        PRICE_STATE["total"] = len(games)
+        for g in games:
+            appid = g.get("steam_appid")
+            if not appid:
+                appid = rawg_steam_appid(g.get("rawg_id"))
+                if appid:
+                    g["steam_appid"] = int(appid)
+            PRICE_STATE["checked"] += 1
+            if not appid:
+                continue
+            p = steam_price(appid)
+            if not p:
+                continue
+            old = g.get("price") or {}
+            p["checked"] = time.time()
+            g["price"] = p
+            if not p.get("free"):
+                od, nd = int(old.get("discount") or 0), int(p["discount"])
+                of, nf = old.get("final"), p["final"]
+                meta = dict(discount=nd, old_discount=od,
+                            old_text=old.get("final_text") or "", new_text=p["final_text"],
+                            initial_text=p["initial_text"], currency=p["currency"],
+                            old_final=of, new_final=nf)
+                if nd > od:
+                    text = (f"Было {old.get('final_text')}, стало {p['final_text']}"
+                            if of is not None else f"Сейчас {p['final_text']} вместо {p['initial_text']}")
+                    log_event("sale", f"Скидка {nd}% на «{g['name']}»", text, g, meta)
+                elif nd == 0 and od > 0:
+                    log_event("sale_end", f"Скидка на «{g['name']}» закончилась",
+                              f"Цена вернулась к {p['final_text']}", g, meta)
+                elif of is not None and nf < of:
+                    log_event("price", f"«{g['name']}» подешевела",
+                              f"{old.get('final_text')} → {p['final_text']}", g, meta)
+                elif of is not None and nf > of:
+                    log_event("price", f"«{g['name']}» подорожала",
+                              f"{old.get('final_text')} → {p['final_text']}", g, meta)
+            time.sleep(0.25)
+        save_store(GAMES)
+        PRICE_STATE["last"] = time.time()
+    except Exception as e:
+        print("price worker:", e)
+    finally:
+        PRICE_STATE["running"] = False
+
+
+# ---------------- хранилище игр ----------------
 def load_cache():
     try:
         with open(CACHE_FILE, encoding="utf-8") as f:
@@ -375,13 +441,16 @@ def load_cache():
         pass
     return None
 
+
 def blank_game(gid, name):
     d = DEFAULTS.get(gid, {})
     rmin, rrec = FALLBACK_REQ.get(gid, ("", ""))
     return dict(id=gid, name=name, cover="", cover_alt="", rating=0, year="----", genres="Игра",
                 my_rating=d.get("my", 8), description=d.get("desc", ""), pros=d.get("pros", []),
                 quote=d.get("quote", ""), req_min=rmin, req_rec=rrec,
-                req_source="справочник" if rmin else "", req_updated="", steam_appid=None, rawg_id=None)
+                req_source="справочник" if rmin else "", req_updated="",
+                steam_appid=None, rawg_id=None, price=None)
+
 
 def seed_games():
     cached = load_cache() or []
@@ -400,6 +469,7 @@ def seed_games():
         g["genres"] = info.get("genres") or "Игра"
         games.append(g)
     return games
+
 
 def heal(games):
     changed = False
@@ -436,7 +506,6 @@ def heal(games):
         if not (g.get("req_min") or "").strip() and rmin:
             g["req_min"] = rmin; g["req_rec"] = g.get("req_rec") or rrec
             g["req_source"] = g.get("req_source") or "справочник"; changed = True
-        # обновляем устаречные сокращённые справочные данные до полного формата Steam
         if g.get("req_source") == "справочник" and rmin and g.get("req_min") != rmin:
             g["req_min"] = rmin; g["req_rec"] = rrec; changed = True
         if not g.get("steam_appid"):
@@ -455,6 +524,7 @@ def heal(games):
         fixed.append(g)
     return fixed, changed
 
+
 def load_store():
     if os.path.exists(STORE_FILE):
         try:
@@ -471,6 +541,7 @@ def load_store():
     save_store(games)
     return games
 
+
 def save_store(games):
     with STORE_LOCK:
         tmp = STORE_FILE + ".tmp"
@@ -478,13 +549,128 @@ def save_store(games):
             json.dump(games, f, ensure_ascii=False, indent=2)
         os.replace(tmp, STORE_FILE)
 
+
 GAMES = load_store()
 
+
+# ---------------- лента событий ----------------
+def load_events():
+    try:
+        with open(EVENTS_FILE, encoding="utf-8") as f:
+            data = json.load(f)
+        if isinstance(data, list):
+            return data[:EVENTS_LIMIT]
+    except Exception:
+        pass
+    return []
+
+
+def save_events():
+    with EVENTS_LOCK:
+        tmp = EVENTS_FILE + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(EVENTS, f, ensure_ascii=False, indent=2)
+        os.replace(tmp, EVENTS_FILE)
+
+
+EVENTS = load_events()
+
+
+def log_event(kind, title, text="", game=None, meta=None):
+    e = dict(id="e" + uuid.uuid4().hex[:10], ts=time.time(), kind=kind,
+             title=title, text=text, meta=meta or {}, read=False,
+             game_id=None, game_name=None, cover=None, cover_alt=None, steam_appid=None)
+    if game:
+        e.update(game_id=game.get("id"), game_name=game.get("name"),
+                 cover=game.get("cover"), cover_alt=game.get("cover_alt"),
+                 steam_appid=game.get("steam_appid"))
+    EVENTS.insert(0, e)
+    del EVENTS[EVENTS_LIMIT:]
+    save_events()
+    return e
+
+
+def unread_count():
+    return sum(1 for e in EVENTS if not e.get("read"))
+
+
+def plural(n, one, few, many):
+    n = abs(int(n)) % 100
+    n1 = n % 10
+    if 10 < n < 20:
+        return many
+    if 1 < n1 < 5:
+        return few
+    return one if n1 == 1 else many
+
+
+def human_ago(ts):
+    d = max(0, int(time.time() - ts))
+    if d < 60:
+        return "только что"
+    if d < 3600:
+        m = d // 60
+        return f"{m} {plural(m, 'минуту', 'минуты', 'минут')} назад"
+    if d < 86400:
+        h = d // 3600
+        return f"{h} {plural(h, 'час', 'часа', 'часов')} назад"
+    if d < 86400 * 7:
+        n = d // 86400
+        return f"{n} {plural(n, 'день', 'дня', 'дней')} назад"
+    return datetime.fromtimestamp(ts).strftime("%d.%m.%Y")
+
+
+def decorate(e):
+    out = dict(e)
+    out["ago"] = human_ago(e.get("ts", 0))
+    out["when"] = datetime.fromtimestamp(e.get("ts", 0)).strftime("%d.%m.%Y %H:%M")
+    out["label"] = KIND_LABELS.get(e.get("kind"), "Событие")
+    return out
+
+
+def sales_list():
+    out = []
+    for g in GAMES:
+        p = g.get("price") or {}
+        if p and not p.get("free") and int(p.get("discount") or 0) > 0:
+            out.append(dict(id=g["id"], name=g["name"], cover=g.get("cover"),
+                            cover_alt=g.get("cover_alt"), steam_appid=g.get("steam_appid"),
+                            my_rating=g.get("my_rating"), price=p))
+    out.sort(key=lambda x: -int(x["price"]["discount"]))
+    return out
+
+
+def news_payload():
+    return dict(events=[decorate(e) for e in EVENTS], unread=unread_count(),
+                sales=sales_list(), total=len(EVENTS),
+                checked=sum(1 for g in GAMES if g.get("price")),
+                status=dict(running=PRICE_STATE["running"], checked=PRICE_STATE["checked"],
+                            total=PRICE_STATE["total"], last=PRICE_STATE["last"]))
+
+
+def game_diff(before, after):
+    changed = []
+    for k, label in FIELD_LABELS.items():
+        a, b = before.get(k), after.get(k)
+        if k == "pros":
+            a, b = list(a or []), list(b or [])
+        if k in ("rating", "my_rating"):
+            try:
+                a, b = float(a or 0), float(b or 0)
+            except (TypeError, ValueError):
+                pass
+        if a != b:
+            changed.append(label)
+    return changed
+
+
+# ---------------- вспомогательное ----------------
 def find_game(gid):
     for g in GAMES:
         if g["id"] == gid or g["name"].lower() == gid.lower().replace("-", " "):
             return g
     return None
+
 
 def find_by_match(m):
     for g in GAMES:
@@ -492,8 +678,10 @@ def find_by_match(m):
             return g
     return None
 
+
 def genre_tokens(g):
     return {t.strip().lower() for t in (g.get("genres") or "").split(",") if t.strip()}
+
 
 def similar_to(g, limit=3):
     """Похожие игры считает C++-модуль; если он недоступен — резервный Python."""
@@ -506,10 +694,10 @@ def similar_to(g, limit=3):
         for o in GAMES:
             if o["id"] == g["id"]:
                 continue
-            overlap = len(base & genre_tokens(o))
-            scored.append((overlap, o.get("my_rating", 0), o))
+            scored.append((len(base & genre_tokens(o)), o.get("my_rating", 0), o))
         scored.sort(key=lambda x: (-x[0], -x[1]))
         return [x[2] for x in scored[:limit]]
+
 
 def apply_steam(g):
     appid = g.get("steam_appid")
@@ -524,6 +712,7 @@ def apply_steam(g):
     data = steam_fetch(appid)
     if not data:
         return False
+    before = (g.get("req_min"), g.get("req_rec"))
     g["steam_appid"] = int(appid)
     if data["minimum"]:
         g["req_min"] = data["minimum"]
@@ -535,7 +724,12 @@ def apply_steam(g):
         g["cover_alt"] = g.get("cover") or data["header"]
         g["cover"] = steam_cover(appid)
     save_store(GAMES)
+    if before != (g.get("req_min"), g.get("req_rec")):
+        log_event("steam", f"Системные требования «{g['name']}» обновлены",
+                  "Данные получены из Steam Store API", g,
+                  dict(fields=["мин. требования", "рек. требования"]))
     return True
+
 
 @app.context_processor
 def inject():
@@ -544,7 +738,9 @@ def inject():
             return int(os.path.getmtime(os.path.join(app.static_folder, name)))
         except OSError:
             return 1
-    return dict(is_admin=session.get("admin", False), css_ver=ver("style.css"), js_ver=ver("main.js"))
+    return dict(is_admin=session.get("admin", False), css_ver=ver("style.css"),
+                js_ver=ver("main.js"), unread_events=unread_count())
+
 
 def admin_required(f):
     @wraps(f)
@@ -553,6 +749,7 @@ def admin_required(f):
             return jsonify(error="Нужен вход редактора"), 401
         return f(*a, **kw)
     return w
+
 
 def parse_appid(value):
     if value is None:
@@ -564,6 +761,7 @@ def parse_appid(value):
     if m:
         return int(m.group(1))
     return int(s) if s.isdigit() else None
+
 
 def clean_game(data, base=None):
     g = dict(base) if base else {}
@@ -599,9 +797,10 @@ def clean_game(data, base=None):
     g.setdefault("pros", [])
     for k, v in (("description", ""), ("quote", ""), ("req_min", ""), ("req_rec", ""),
                  ("genres", "Игра"), ("year", "----"), ("req_source", ""), ("req_updated", ""),
-                 ("steam_appid", None), ("rawg_id", None), ("cover_alt", "")):
+                 ("steam_appid", None), ("rawg_id", None), ("cover_alt", ""), ("price", None)):
         g.setdefault(k, v)
     return g
+
 
 def char_image(slug):
     for ext in CHAR_EXTS:
@@ -610,7 +809,8 @@ def char_image(slug):
             return url_for("static", filename=f"images/characters/{slug}.{ext}", v=int(os.path.getmtime(p)))
     return None
 
-# ---------------- pages ----------------
+
+# ---------------- страницы ----------------
 @app.route('/')
 def home():
     featured = sorted(GAMES, key=lambda g: -g["my_rating"])[:3]
@@ -627,10 +827,12 @@ def home():
     return render_template('index.html', slides=slides, featured=featured,
                            stats=dict(count=len(GAMES), genres=len(genres), avg=avg))
 
+
 @app.route('/catalog')
 def catalog():
     genres = sorted({t.strip() for g in GAMES for t in g["genres"].split(",") if t.strip()})
     return render_template('catalog.html', games=GAMES, genres=genres)
+
 
 @app.route('/review/<game_id>')
 def review(game_id):
@@ -648,9 +850,19 @@ def review(game_id):
                            specs_rec=spec_summary(g.get("req_rec", "")),
                            engine=rec.engine_info())
 
+
+@app.route('/news')
+def news():
+    if time.time() - PRICE_STATE["last"] > PRICE_TTL and not PRICE_STATE["running"]:
+        check_prices_async()
+    payload = news_payload()
+    return render_template('news.html', **payload)
+
+
 @app.route('/about')
 def about():
     return render_template('about.html')
+
 
 @app.route('/contacts', methods=['GET', 'POST'])
 def contacts():
@@ -666,12 +878,16 @@ def contacts():
                         f"Игра: {game_name}\nИмя: {user_name}\nEmail: {user_email}\n\n"
                         f"— отправлено через форму на сайте GameVault")
             mail.send(msg)
+            log_event("create", f"Заявка на игру «{game_name}»",
+                      f"Предложил(а) {user_name} ({user_email})", None,
+                      dict(fields=["письмо отправлено на почту"]))
             flash("✅ Спасибо! Твоя заявка отправлена. Я рассмотрю её и добавлю игру в каталог.", "success")
         except Exception as e:
             print("Ошибка отправки письма:", e)
             flash("❌ Произошла ошибка при отправке. Попробуй позже.", "error")
         return redirect(url_for('contacts'))
     return render_template('contacts.html')
+
 
 @app.route('/admin', methods=['GET', 'POST'])
 def admin_login():
@@ -685,19 +901,23 @@ def admin_login():
         flash("Неверный пароль.", "error")
     return render_template('admin_login.html')
 
+
 @app.route('/admin/logout')
 def admin_logout():
     session.pop("admin", None)
     return redirect(url_for('home'))
 
+
 @app.errorhandler(404)
 def not_found(e):
     return render_template('404.html'), 404
 
-# ---------------- API ----------------
+
+# ---------------- API каталога ----------------
 @app.route('/api/games')
 def api_games():
     return jsonify(GAMES)
+
 
 @app.route('/api/games', methods=['POST'])
 @admin_required
@@ -714,7 +934,11 @@ def api_game_create():
         g["description"] = f"«{g['name']}» — новая игра на моей полке."
     GAMES.insert(0, g)
     save_store(GAMES)
+    log_event("create", f"На полку добавлена «{g['name']}»",
+              f"{g.get('genres') or 'Игра'} · {g.get('year')} · моя оценка {g.get('my_rating')}/10",
+              g, dict(fields=["название", "жанры", "год выпуска", "моя оценка"]))
     return jsonify(g), 201
+
 
 @app.route('/api/games/<gid>', methods=['POST'])
 @admin_required
@@ -722,6 +946,7 @@ def api_game_update(gid):
     g = find_game(gid)
     if not g:
         return jsonify(error="Игра не найдена"), 404
+    before = dict(g)
     try:
         updated = clean_game(request.get_json(force=True), base=g)
     except ValueError as e:
@@ -729,7 +954,12 @@ def api_game_update(gid):
     updated["id"] = g["id"]
     GAMES[GAMES.index(g)] = updated
     save_store(GAMES)
+    fields = game_diff(before, updated)
+    if fields:
+        log_event("update", f"Обновлены данные «{updated['name']}»",
+              "Изменено: " + ", ".join(fields), updated, dict(fields=fields))
     return jsonify(updated)
+
 
 @app.route('/api/games/<gid>', methods=['DELETE'])
 @admin_required
@@ -738,9 +968,13 @@ def api_game_delete(gid):
     if not g:
         return jsonify(error="Игра не найдена"), 404
     idx = GAMES.index(g)
+    snapshot = dict(g)
     GAMES.pop(idx)
     save_store(GAMES)
-    return jsonify(game=g, index=idx)
+    log_event("delete", f"«{g['name']}» удалена с полки",
+              "Игру можно восстановить из этого события", snapshot, dict(index=idx))
+    return jsonify(game=snapshot, index=idx)
+
 
 @app.route('/api/games/restore', methods=['POST'])
 @admin_required
@@ -751,7 +985,9 @@ def api_game_restore():
         return jsonify(error="Нельзя восстановить"), 400
     GAMES.insert(max(0, min(idx, len(GAMES))), g)
     save_store(GAMES)
+    log_event("restore", f"«{g['name']}» возвращена на полку", "Удаление отменено", g)
     return jsonify(g), 201
+
 
 @app.route('/api/games/bulk-delete', methods=['POST'])
 @admin_required
@@ -761,22 +997,33 @@ def api_bulk_delete():
     for gid in ids:
         g = find_game(gid)
         if g:
-            removed.append({"game": g, "index": GAMES.index(g)})
+            removed.append({"game": dict(g), "index": GAMES.index(g)})
             GAMES.remove(g)
     removed.sort(key=lambda x: x["index"])
     save_store(GAMES)
+    if removed:
+        names = [r["game"]["name"] for r in removed]
+        shown = ", ".join(names[:4]) + (f" и ещё {len(names) - 4}" if len(names) > 4 else "")
+        log_event("bulk_delete", f"Удалено игр: {len(removed)}", shown, None,
+                  dict(count=len(removed), names=names))
     return jsonify(removed=removed)
+
 
 @app.route('/api/games/bulk-restore', methods=['POST'])
 @admin_required
 def api_bulk_restore():
     items = request.get_json(force=True).get("items", [])
+    restored = []
     for it in sorted(items, key=lambda x: int(x.get("index", 0))):
         g = it.get("game")
         if g and not find_game(g.get("id", "")):
             GAMES.insert(max(0, min(int(it.get("index", 0)), len(GAMES))), g)
+            restored.append(g["name"])
     save_store(GAMES)
+    if restored:
+        log_event("restore", f"Восстановлено игр: {len(restored)}", ", ".join(restored[:4]))
     return jsonify(GAMES)
+
 
 @app.route('/api/games/reorder', methods=['POST'])
 @admin_required
@@ -786,6 +1033,7 @@ def api_reorder():
     GAMES.sort(key=lambda g: order.get(g["id"], len(order)))
     save_store(GAMES)
     return jsonify(ok=True)
+
 
 @app.route('/api/games/<gid>/steam', methods=['POST'])
 @admin_required
@@ -801,6 +1049,7 @@ def api_game_steam(gid):
         return jsonify(error="Steam не отдал требования. Укажи appid или ссылку на игру в Steam."), 404
     return jsonify(g)
 
+
 @app.route('/api/steam/sync', methods=['POST'])
 @admin_required
 def api_steam_sync():
@@ -815,6 +1064,7 @@ def api_steam_sync():
             fail += 1
     return jsonify(ok=ok, fail=fail, games=GAMES)
 
+
 @app.route('/api/rawg')
 @admin_required
 def api_rawg():
@@ -824,10 +1074,12 @@ def api_rawg():
         info["steam"] = rawg_steam_appid(info.get("rawg_id"))
     return jsonify(info) if info else (jsonify(error="Не найдено в RAWG"), 404)
 
+
 @app.route('/api/character/<slug>', methods=['POST'])
 @admin_required
 def api_character_upload(slug):
-    if slug not in {c["slug"] for c in CHARACTERS}:
+    char = next((c for c in CHARACTERS if c["slug"] == slug), None)
+    if not char:
         return jsonify(error="Неизвестный персонаж"), 404
     f = request.files.get("file")
     if not f or not f.filename or "." not in f.filename:
@@ -840,7 +1092,11 @@ def api_character_upload(slug):
         if os.path.exists(old):
             os.remove(old)
     f.save(os.path.join(CHAR_DIR, f"{slug}.{ext}"))
+    g = find_by_match(char["match"])
+    log_event("character", f"Обновлён портрет: {char['name']}",
+              f"Персонаж игры «{char['kicker']}» на главной странице", g)
     return jsonify(url=char_image(slug))
+
 
 @app.route('/api/character/<slug>', methods=['DELETE'])
 @admin_required
@@ -850,6 +1106,94 @@ def api_character_remove(slug):
         if os.path.exists(p):
             os.remove(p)
     return jsonify(ok=True)
+
+
+# ---------------- API ленты событий ----------------
+@app.route('/api/events')
+def api_events():
+    return jsonify(news_payload())
+
+
+@app.route('/api/events/read', methods=['POST'])
+def api_events_read():
+    data = request.get_json(silent=True) or {}
+    if data.get("all"):
+        for e in EVENTS:
+            e["read"] = True
+    else:
+        ids = set(data.get("ids") or [])
+        for e in EVENTS:
+            if e["id"] in ids:
+                e["read"] = True
+    save_events()
+    return jsonify(unread=unread_count())
+
+
+@app.route('/api/events/<eid>', methods=['DELETE'])
+@admin_required
+def api_event_delete(eid):
+    global EVENTS
+    EVENTS = [e for e in EVENTS if e["id"] != eid]
+    save_events()
+    return jsonify(ok=True, unread=unread_count())
+
+
+@app.route('/api/events/clear', methods=['POST'])
+@admin_required
+def api_events_clear():
+    global EVENTS
+    EVENTS = []
+    save_events()
+    return jsonify(ok=True, unread=0)
+
+
+@app.route('/api/prices/check', methods=['POST'])
+@admin_required
+def api_prices_check():
+    started = check_prices_async()
+    return jsonify(started=started, status=dict(running=PRICE_STATE["running"],
+                                               checked=PRICE_STATE["checked"],
+                                               total=PRICE_STATE["total"]))
+
+
+# ---------------- подбор игр (ядро на C++) ----------------
+PICK_PRESETS = [
+    dict(title="Хоррор-вечер", icon="👻", genres=["Horror"], minimum=0),
+    dict(title="Интерактивное кино", icon="🎬", genres=["Adventure"], minimum=8),
+    dict(title="Только шедевры", icon="🏆", genres=[], minimum=9.5),
+    dict(title="Что-то лёгкое", icon="🌿", genres=["Casual"], minimum=0),
+]
+
+
+def catalog_genres():
+    return sorted({t.strip() for g in GAMES
+                   for t in (g.get("genres") or "").split(",") if t.strip()})
+
+
+@app.route('/pick')
+def pick():
+    genres = catalog_genres()
+    presets = [p for p in PICK_PRESETS if all(x in genres for x in p["genres"])]
+    results = rec.pick_games(GAMES, [], 0, 6)
+    return render_template('pick.html', genres=genres, presets=presets,
+                           results=results, engine=rec.engine_info(), total=len(GAMES))
+
+
+@app.route('/api/pick')
+def api_pick():
+    genres = [g.strip() for g in request.args.get("genres", "").split(",") if g.strip()]
+    try:
+        minimum = max(0.0, min(10.0, float(request.args.get("min", 0))))
+    except ValueError:
+        minimum = 0.0
+    try:
+        k = max(1, min(12, int(request.args.get("k", 6))))
+    except ValueError:
+        k = 6
+    items = rec.pick_games(GAMES, genres, minimum, k)
+    return jsonify(games=items, engine=rec.engine_info(), total=len(GAMES),
+                   query=dict(genres=genres, min=minimum, k=k))
+
 
 if __name__ == '__main__':
     app.run(debug=True)

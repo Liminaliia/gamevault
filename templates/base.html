@@ -7,6 +7,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v={{ css_ver }}">
+<style>
+.nav-link{display:inline-flex;align-items:center;gap:7px}
+.nav-badge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;
+  border-radius:10px;background:linear-gradient(120deg,#C231C9,#4C5DD7);color:#fff;font-size:11px;font-weight:800;
+  line-height:1;box-shadow:0 0 12px rgba(194,49,201,.6);animation:navpulse 2.6s ease-in-out infinite}
+@keyframes navpulse{0%,100%{box-shadow:0 0 10px rgba(194,49,201,.45)}50%{box-shadow:0 0 18px rgba(194,49,201,.85)}}
+@media (prefers-reduced-motion:reduce){.nav-badge{animation:none}}
+</style>
+{% block head %}{% endblock %}
 </head>
 <body data-admin="{{ '1' if is_admin else '0' }}">
 <header class="site-header" id="siteHeader">
@@ -15,6 +24,8 @@
     <nav class="main-nav" id="mainNav">
       <a href="/" class="nav-link {% if request.path=='/' %}active{% endif %}">Главная</a>
       <a href="/catalog" class="nav-link {% if request.path.startswith('/catalog') or request.path.startswith('/review') %}active{% endif %}">Каталог</a>
+      <a href="/pick" class="nav-link {% if request.path=='/pick' %}active{% endif %}">Подбор</a>
+      <a href="/news" class="nav-link {% if request.path=='/news' %}active{% endif %}">Новости{% if unread_events %}<span class="nav-badge" id="navBadge">{{ unread_events }}</span>{% endif %}</a>
       <a href="/about" class="nav-link {% if request.path=='/about' %}active{% endif %}">Обо мне</a>
       <a href="/contacts" class="nav-link {% if request.path=='/contacts' %}active{% endif %}">Контакты</a>
     </nav>
@@ -40,7 +51,7 @@
       <p class="muted">Личный каталог любимых игр Арины · учебный проект</p>
     </div>
     <nav class="footer-nav">
-      <a href="/catalog">Каталог</a><a href="/about">Обо мне</a><a href="/contacts">Контакты</a>
+      <a href="/catalog">Каталог</a><a href="/pick">Подбор</a><a href="/news">Новости</a><a href="/about">Обо мне</a><a href="/contacts">Контакты</a>
     </nav>
     <div class="footer-social">
       <a href="https://github.com/Liminaliia" target="_blank" rel="noopener">GitHub</a>
@@ -84,5 +95,6 @@
 <div class="toasts" id="toasts"></div>
 {% block scripts %}{% endblock %}
 <script src="{{ url_for('static', filename='main.js') }}?v={{ js_ver }}"></script>
+{% block page_scripts %}{% endblock %}
 </body>
 </html>

@@ -524,3 +524,127 @@
 
   if (grid) { applyFilters(); syncBulk(); }
 })();
+
+/* ===== Страница «Подбор игр»: живой подбор через C++-модуль ===== */
+(function () {
+  "use strict";
+  const page = document.getElementById("pickPage");
+  if (!page) return;
+
+  const $ = s => page.querySelector(s);
+  const $$ = s => Array.from(page.querySelectorAll(s));
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  const grid = $("#pickGrid"), empty = $("#pickEmpty");
+  const countEl = $("#pickCount"), engineEl = $("#pickEngine");
+  const chips = $$("#pickGenres .pick-chip");
+  const minInput = $("#pickMin"), minVal = $("#pickMinVal");
+  const segs = $$("#pickK button");
+  const runBtn = $("#pickRun"), resetBtn = $("#pickReset");
+
+  let selected = new Set();
+  let minimum = 0;
+  let k = 6;
+  let seq = 0;
+  let controller = null;
+  let timer = null;
+
+  // восстановление состояния из адреса страницы
+  const params = new URLSearchParams(location.search);
+  (params.get("genres") || "").split(",").map(s => s.trim()).filter(Boolean).forEach(g => selected.add(g));
+  if (params.get("min")) minimum = Math.max(0, Math.min(10, parseFloat(params.get("min")) || 0));
+  if (params.get("k")) k = Math.max(1, Math.min(12, parseInt(params.get("k"), 10) || 6));
+
+  function syncUI() {
+    chips.forEach(c => c.classList.toggle("active", selected.has(c.dataset.genre)));
+    minInput.value = String(minimum);
+    minVal.textContent = String(minimum);
+    segs.forEach(b => b.classList.toggle("active", parseInt(b.dataset.k, 10) === k));
+  }
+
+  function cardHTML(g) {
+    const pct = Math.round((g.score || 0) * 100);
+    return `<article class="game-card pick-card">
+      <a class="game-cover" href="/review/${esc(g.id)}">
+        ${g.cover ? `<img src="${esc(g.cover)}" alt="${esc(g.name)}" loading="lazy" data-alt="${esc(g.cover_alt || "")}">` : `<div class="no-image">🎮</div>`}
+        <span class="card-rating">★ ${esc(g.my_rating)}</span>
+      </a>
+      <div class="game-info">
+        <h3 class="game-title">${esc(g.name)}</h3>
+        <p class="game-meta">${esc(g.genres)} · ${esc(g.year)}</p>
+        <span class="match-score">совпадение ${pct}%</span>
+        <div class="card-actions"><a class="game-btn" href="/review/${esc(g.id)}">Подробнее</a></div>
+      </div>
+    </article>`;
+  }
+
+  async function run() {
+    const my = ++seq;
+    if (controller) controller.abort();
+    controller = new AbortController();
+    grid.classList.add("is-loading");
+    runBtn.disabled = true;
+
+    const qs = new URLSearchParams();
+    qs.set("genres", Array.from(selected).join(","));
+    qs.set("min", String(minimum));
+    qs.set("k", String(k));
+
+    try {
+      const r = await fetch("/api/pick?" + qs.toString(), { signal: controller.signal });
+      const data = await r.json();
+      if (my !== seq) return;
+      const games = data.games || [];
+      grid.innerHTML = games.map(cardHTML).join("");
+      empty.hidden = games.length > 0;
+      countEl.textContent = `Найдено ${games.length} из ${data.total}`;
+      const eng = data.engine || {};
+      const isCpp = eng.engine === "cpp";
+      engineEl.classList.toggle("cpp", isCpp);
+      engineEl.classList.toggle("py", !isCpp);
+      engineEl.textContent = isCpp
+        ? `⚙ рассчитано на C++ · ${eng.ms} мс`
+        : `🐍 резервный Python · ${eng.ms} мс`;
+      history.replaceState(null, "", "/pick?" + qs.toString());
+    } catch (e) {
+      if (e.name === "AbortError" || my !== seq) return;
+      countEl.textContent = "Не удалось получить подбор — попробуй ещё раз";
+    } finally {
+      if (my === seq) { grid.classList.remove("is-loading"); runBtn.disabled = false; }
+    }
+  }
+
+  function schedule() { clearTimeout(timer); timer = setTimeout(run, 260); }
+
+  chips.forEach(c => c.addEventListener("click", () => {
+    const g = c.dataset.genre;
+    if (selected.has(g)) selected.delete(g); else selected.add(g);
+    syncUI(); schedule();
+  }));
+
+  minInput.addEventListener("input", () => {
+    minimum = parseFloat(minInput.value) || 0;
+    minVal.textContent = String(minimum);
+    schedule();
+  });
+
+  segs.forEach(b => b.addEventListener("click", () => {
+    k = parseInt(b.dataset.k, 10);
+    syncUI(); schedule();
+  }));
+
+  $$(".pick-preset").forEach(b => b.addEventListener("click", () => {
+    selected = new Set((b.dataset.genres || "").split(",").map(s => s.trim()).filter(Boolean));
+    minimum = parseFloat(b.dataset.min) || 0;
+    syncUI(); run();
+  }));
+
+  runBtn.addEventListener("click", run);
+  resetBtn.addEventListener("click", () => {
+    selected.clear(); minimum = 0; k = 6;
+    syncUI(); run();
+  });
+
+  syncUI();
+  if (location.search) run();
+})();

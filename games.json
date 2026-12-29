@@ -1,5 +1,37 @@
 [
   {
+    "name": "RimWorld",
+    "genres": "Strategy, Indie",
+    "year": "2018",
+    "description": "Научно-фантастический симулятор колонии с интеллектуальным AI-рассказчиком. Создаёт истории, моделируя психологию, экологию, стрельбу, ближний бой, климат, биомы, дипломатию, межличностные отношения, искусство, медицину, торговлю и многое другое.",
+    "quote": "Симулятор легкого нервного срыва",
+    "req_min": "ОС *: Windows 7\nПроцессор: Core 2 Duo\nОперативная память: 4 GB ОЗУ\nВидеокарта: Intel HD Graphics 4000 or other shader model 4.0\nМесто на диске: 1 GB",
+    "req_rec": "",
+    "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/294100/library_600x900_2x.jpg",
+    "cover_alt": "https://cdn.cloudflare.steamstatic.com/steam/apps/294100/header.jpg",
+    "rating": 4.35,
+    "my_rating": 9.0,
+    "pros": [
+      "Игра на долгий промежуток времени, постоянное развитие",
+      "В зависимости от сложности можно увидеть множество различных исходов событий"
+    ],
+    "steam_appid": 294100,
+    "req_source": "Steam",
+    "req_updated": "29.12.2026",
+    "rawg_id": null,
+    "id": "rimworld",
+    "price": {
+      "free": false,
+      "initial": 109900,
+      "final": 87900,
+      "discount": 20,
+      "currency": "RUB",
+      "initial_text": "1099 руб.",
+      "final_text": "879 руб.",
+      "checked": 1798525922.90568
+    }
+  },
+  {
     "id": "the-sims-4",
     "name": "The Sims 4",
     "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1222670/library_600x900_2x.jpg",
@@ -21,7 +53,8 @@
     "req_source": "справочник",
     "req_updated": "",
     "steam_appid": 1222670,
-    "rawg_id": null
+    "rawg_id": null,
+    "price": null
   },
   {
     "id": "heavy-rain",
@@ -45,7 +78,17 @@
     "req_source": "Steam",
     "req_updated": "28.12.2026",
     "steam_appid": 960910,
-    "rawg_id": null
+    "rawg_id": null,
+    "price": {
+      "free": false,
+      "initial": 149900,
+      "final": 7400,
+      "discount": 95,
+      "currency": "RUB",
+      "initial_text": "1499 руб.",
+      "final_text": "74 руб.",
+      "checked": 1798525924.0568147
+    }
   },
   {
     "id": "detroit-become-human",
@@ -69,7 +112,17 @@
     "req_source": "Steam",
     "req_updated": "27.12.2026",
     "steam_appid": 1222140,
-    "rawg_id": null
+    "rawg_id": null,
+    "price": {
+      "free": false,
+      "initial": 299900,
+      "final": 29900,
+      "discount": 90,
+      "currency": "RUB",
+      "initial_text": "2999 руб.",
+      "final_text": "299 руб.",
+      "checked": 1798525924.8239799
+    }
   },
   {
     "id": "phasmophobia",
@@ -92,7 +145,17 @@
     "req_source": "Steam",
     "req_updated": "27.12.2026",
     "steam_appid": 739630,
-    "rawg_id": null
+    "rawg_id": null,
+    "price": {
+      "free": false,
+      "initial": 84900,
+      "final": 59400,
+      "discount": 30,
+      "currency": "RUB",
+      "initial_text": "849 руб.",
+      "final_text": "594 руб.",
+      "checked": 1798525925.531715
+    }
   },
   {
     "id": "lies-of-p",
@@ -110,13 +173,23 @@
       "История Пиноккио наоборот"
     ],
     "quote": "Марионетки могут лгать.",
-    "req_min": "64-разрядные процессор и операционная система\nОС: Windows 10 64bit\nПроцессор: AMD Ryzen 3 1200 / Intel Core i3-6300\nОперативная память: 8 GB ОЗУ\nВидеокарта: AMD Radeon RX 560 4GB / NVIDIA GeForce GTX 960 4GB\nDirectX: версии 12\nМесто на диске: 30 GB",
-    "req_rec": "64-разрядные процессор и операционная система\nОС: Windows 10 64bit\nПроцессор: AMD Ryzen 5 3600 / Intel Core i5-8600\nОперативная память: 16 GB ОЗУ\nВидеокарта: AMD Radeon RX Vega 56 8GB / NVIDIA GeForce GTX 1070 8GB\nDirectX: версии 12\nМесто на диске: 30 GB",
+    "req_min": "64-разрядные процессор и операционная система\nОС: Windows 10 64bit\nПроцессор: AMD Ryzen 3 1200／Intel Core i3-6300\nОперативная память: 8 GB ОЗУ\nВидеокарта: AMD Radeon RX 560 4GB / NVIDIA GeForce GTX 960 4GB\nDirectX: версии 12\nМесто на диске: 50 GB",
+    "req_rec": "Рекомендованные:\n64-разрядные процессор и операционная система\nОС: Windows 10 64bit\nПроцессор: AMD Ryzen 3 1200／Intel Core i3-6300\nОперативная память: 16 GB ОЗУ\nВидеокарта: AMD Radeon RX 6500 XT 4GB / NVIDIA GeForce GTX 1660 6GB\nDirectX: версии 12\nМесто на диске: 50 GB",
     "cover_alt": "https://media.rawg.io/media/games/458/45838becd01e929b6be8b88d655cebfc.jpg",
-    "req_source": "справочник",
-    "req_updated": "",
+    "req_source": "Steam",
+    "req_updated": "29.12.2026",
     "steam_appid": 1627720,
-    "rawg_id": null
+    "rawg_id": null,
+    "price": {
+      "free": false,
+      "initial": 399900,
+      "final": 199900,
+      "discount": 50,
+      "currency": "RUB",
+      "initial_text": "3999 руб.",
+      "final_text": "1999 руб.",
+      "checked": 1798525926.2678158
+    }
   },
   {
     "id": "resident-evil-4-2005",
@@ -140,12 +213,13 @@
     "rawg_id": 56184,
     "cover_alt": "https://media.rawg.io/media/games/fee/fee0100afd87b52bfbd33e26689fa26c.jpg",
     "req_source": "справочник",
-    "req_updated": ""
+    "req_updated": "",
+    "price": null
   },
   {
     "id": "tiny-bunny",
     "name": "Tiny Bunny",
-    "cover": "https://media.rawg.io/media/games/d69/d6973b48a043bd48a351cb1fa190b212.jpg",
+    "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1421250/library_600x900_2x.jpg",
     "rating": 4.17,
     "year": "2025",
     "genres": "Indie, Adventure",
@@ -157,18 +231,28 @@
       "Сюжет с ветками и тайнами"
     ],
     "quote": "Не ходи в лес. Зайчик ждёт.",
-    "req_min": "ОС: Windows 7\nПроцессор: 2 GHz\nОперативная память: 2 GB ОЗУ\nВидеокарта: 512 MB видеопамяти\nМесто на диске: 3 GB",
-    "req_rec": "ОС: Windows 10\nПроцессор: Intel Core i3\nОперативная память: 4 GB ОЗУ\nВидеокарта: 1 GB видеопамяти\nМесто на диске: 3 GB",
-    "cover_alt": "",
-    "req_source": "справочник",
-    "req_updated": "",
-    "steam_appid": null,
-    "rawg_id": null
+    "req_min": "64-разрядные процессор и операционная система\nОС: Windows 10 на х64\nПроцессор: 1.2 GHz or faster processor\nОперативная память: 2 GB ОЗУ\nВидеокарта: 512 MB display memory\nDirectX: версии 9.0\nМесто на диске: 5 GB",
+    "req_rec": "Рекомендованные:\n64-разрядные процессор и операционная система",
+    "cover_alt": "https://media.rawg.io/media/games/d69/d6973b48a043bd48a351cb1fa190b212.jpg",
+    "req_source": "Steam",
+    "req_updated": "29.12.2026",
+    "steam_appid": 1421250,
+    "rawg_id": 420000,
+    "price": {
+      "free": false,
+      "initial": 39900,
+      "final": 27900,
+      "discount": 30,
+      "currency": "RUB",
+      "initial_text": "399 руб.",
+      "final_text": "279 руб.",
+      "checked": 1798525927.494585
+    }
   },
   {
     "id": "ghost-exile",
     "name": "Ghost Exile",
-    "cover": "https://media.rawg.io/media/screenshots/37a/37a7154bbbcdfe2d4eccd5eea2101e2d.jpg",
+    "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1807080/library_600x900_2x.jpg",
     "rating": 0.0,
     "year": "2022",
     "genres": "Indie, Action",
@@ -180,12 +264,22 @@
       "Разные типы призраков и тактик"
     ],
     "quote": "Он уже в доме.",
-    "req_min": "64-разрядные процессор и операционная система\nОС: Windows 10 64Bit\nПроцессор: Intel Core i5-4590 / AMD Ryzen 5 2600\nОперативная память: 8 GB ОЗУ\nВидеокарта: NVIDIA GTX 970 / AMD Radeon R9 390\nDirectX: версии 11\nМесто на диске: 12 GB",
+    "req_min": "ОС: Windows 10\nПроцессор: Intel Core i5 3570K / AMD FX-8350\nОперативная память: 6 GB ОЗУ\nВидеокарта: NVIDIA GeForce 750 GTX\nСеть: Широкополосное подключение к интернету\nМесто на диске: 15 GB",
     "req_rec": "64-разрядные процессор и операционная система\nОС: Windows 10 64Bit\nПроцессор: Intel Core i5-10600 / AMD Ryzen 5 3600\nОперативная память: 16 GB ОЗУ\nВидеокарта: NVIDIA RTX 2060 / AMD Radeon RX 5700\nDirectX: версии 12\nМесто на диске: 12 GB",
-    "cover_alt": "",
-    "req_source": "справочник",
-    "req_updated": "",
-    "steam_appid": null,
-    "rawg_id": null
+    "cover_alt": "https://media.rawg.io/media/screenshots/37a/37a7154bbbcdfe2d4eccd5eea2101e2d.jpg",
+    "req_source": "вручную",
+    "req_updated": "29.12.2026",
+    "steam_appid": 1807080,
+    "rawg_id": 719608,
+    "price": {
+      "free": false,
+      "initial": 32000,
+      "final": 16000,
+      "discount": 50,
+      "currency": "RUB",
+      "initial_text": "320 руб.",
+      "final_text": "160 руб.",
+      "checked": 1798525928.1984148
+    }
   }
 ]
